@@ -1,0 +1,813 @@
+openapi: 3.0.3
+info:
+  title: Railway Ticket Booking System API
+  version: 1.1.0
+  description: |
+    FINAL v1 REST contract for the local demo, approved 2026-12-01 and
+    cross-checked against docs/api-specification.md. Amended 2026-12-01 for
+    security review: Origin required on POST/PATCH, 16 KB JSON body limit,
+    in-memory rate limits and 429 RATE_LIMITED. No payment, admin,
+    inventory-mutation, or seat-hold endpoints exist. Auth uses a JWT httpOnly
+    cookie; no Bearer token is accepted. Journey dates are Asia/Dhaka calendar
+    dates (YYYY-MM-DD) and schedule times are Asia/Dhaka wall-clock strings
+    (HH:mm).
+
+    Full rationale and error catalogue: docs/api-specification.md.
+servers:
+  - url: /api
+    description: Local demo API (host and port are environment-specific)
+tags:
+  - name: auth
+    description: Registration, login, logout
+  - name: train
+    description: Public train search and schedule
+  - name: seat
+    description: Public derived seat availability
+  - name: booking
+    description: Passenger-only booking creation, listing, detail, cancellation
+security:
+  - cookieAuth: []
+paths:
+  /auth/register:
+    post:
+      operationId: registerPassenger
+      tags: [auth]
+      summary: Register a passenger account
+      description: Creates an account and sets the session cookie. Email uniqueness is enforced with case-insensitive collation.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created; session cookie set
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '409':
+          $ref: '#/components/responses/EmailTaken'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /auth/login:
+    post:
+      operationId: loginPassenger
+      tags: [auth]
+      summary: Log in and set the JWT httpOnly cookie
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated; session cookie set
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/InvalidCredentials'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /auth/logout:
+    post:
+      operationId: logoutPassenger
+      tags: [auth]
+      summary: Invalidate the token server-side and clear the cookie
+      description: Increments users.tokenVersion so the JWT cannot be reused even if the browser still holds it.
+      responses:
+        '204':
+          description: Logged out; no response body
+          headers:
+            Set-Cookie:
+              description: |
+                rtb_session=; HttpOnly; SameSite=Lax; Path=/api; Max-Age=0; Secure (production only)
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /trains:
+    get:
+      operationId: searchTrains
+      tags: [train]
+      summary: Search trains by origin, destination and journey date
+      description: Public to Guests. All trains run on every journey date; the service verifies stop order. An empty result is a successful response with an empty data array.
+      security: []
+      parameters:
+        - name: origin
+          in: query
+          required: true
+          description: Origin station code
+          schema:
+            $ref: '#/components/schemas/StationCode'
+        - name: destination
+          in: query
+          required: true
+          description: Destination station code
+          schema:
+            $ref: '#/components/schemas/StationCode'
+        - name: date
+          in: query
+          required: true
+          description: Journey date in Asia/Dhaka
+          schema:
+            $ref: '#/components/schemas/JourneyDate'
+      responses:
+        '200':
+          description: Matching trains (possibly empty)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchTrainsResponse'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /trains/{trainNumber}:
+    parameters:
+      - $ref: '#/components/parameters/TrainNumber'
+    get:
+      operationId: getTrainDetail
+      tags: [train]
+      summary: Get ordered stops and schedule for a train
+      security: []
+      responses:
+        '200':
+          description: Train detail with stops sorted by order
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /trains/{trainNumber}/availability:
+    parameters:
+      - $ref: '#/components/parameters/TrainNumber'
+    get:
+      operationId: getSeatAvailability
+      tags: [seat]
+      summary: Get the numbered seat list and derived availability for a journey
+      description: Availability is derived from seats minus seat_reservations. Reading it does not create a hold.
+      security: []
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/JourneyDate'
+        - name: class
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/SeatClass'
+      responses:
+        '200':
+          description: Numbered seats with free/booked status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /bookings:
+    post:
+      operationId: createBooking
+      tags: [booking]
+      summary: Reserve 1-6 seats atomically and create a booking
+      description: |
+        The server derives the fare, generates the human-readable reference and
+        inserts the booking plus one reservation per seat in a single MongoDB
+        transaction. A duplicate reservation key aborts everything and returns
+        409 SEAT_CONFLICT. No seat hold is created.
+      responses:
+        '201':
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '409':
+          $ref: '#/components/responses/SeatConflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+    get:
+      operationId: listMyBookings
+      tags: [booking]
+      summary: List the authenticated passenger's bookings
+      responses:
+        '200':
+          description: Own bookings sorted by createdAt descending
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingsListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /bookings/{reference}:
+    parameters:
+      - $ref: '#/components/parameters/BookingReference'
+    get:
+      operationId: getBooking
+      tags: [booking]
+      summary: Get one of the authenticated passenger's bookings
+      description: A foreign or unknown reference returns 404 so existence is not revealed.
+      responses:
+        '200':
+          description: Booking detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /bookings/{reference}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/BookingReference'
+    patch:
+      operationId: cancelBooking
+      tags: [booking]
+      summary: Cancel the entire booking and release all seats
+      description: |
+        All-or-nothing. Repeated cancellation returns 409 with no state change.
+        Cancellation after the passenger's origin-stop departure returns 409 and
+        leaves seats reserved. No refund is issued in v1.
+      responses:
+        '200':
+          description: Booking cancelled and seats released
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelBookingResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/CsrfRejected'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/CancelConflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: rtb_session
+      description: Signed JWT in an httpOnly cookie; no Bearer token is accepted.
+  parameters:
+    TrainNumber:
+      name: trainNumber
+      in: path
+      required: true
+      description: Public unique train number (ObjectId is never exposed)
+      schema:
+        $ref: '#/components/schemas/TrainNumber'
+    BookingReference:
+      name: reference
+      in: path
+      required: true
+      description: Human-readable booking reference (ADR-007)
+      schema:
+        $ref: '#/components/schemas/BookingReference'
+  headers:
+    SessionCookie:
+      description: |
+        rtb_session=<signed JWT>; HttpOnly; SameSite=Lax; Path=/api; Max-Age=3600; Secure (production only)
+      schema:
+        type: string
+  schemas:
+    StationCode:
+      type: string
+      pattern: '^[A-Z]{3,5}$'
+      example: DAC
+    TrainNumber:
+      type: string
+      pattern: '^[A-Z][0-9]{2,5}$'
+      example: T101
+    JourneyDate:
+      type: string
+      format: date
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+      description: Calendar date in Asia/Dhaka; never converted to a UTC instant
+      example: '2026-12-10'
+    SeatClass:
+      type: string
+      enum: [AC, NON_AC]
+    SeatNumber:
+      type: string
+      pattern: '^[0-9]{1,3}$'
+      example: '11'
+    BookingReference:
+      type: string
+      pattern: '^RTB-\d{8}-[A-Z2-9]{6}$'
+      example: RTB-20261210-ABC123
+    LocalTime:
+      type: string
+      pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+      description: Asia/Dhaka wall-clock time
+      example: '08:00'
+    UtcTimestamp:
+      type: string
+      format: date-time
+      description: Audit timestamp in UTC; never used to derive a journey date
+      example: '2026-12-01T06:00:00.000Z'
+    Meta:
+      type: object
+      required: [requestId]
+      properties:
+        requestId:
+          type: string
+          example: 01J0000000000000000000000
+        timezone:
+          type: string
+          example: Asia/Dhaka
+        journeyDate:
+          $ref: '#/components/schemas/JourneyDate'
+        count:
+          type: integer
+          minimum: 0
+    Fare:
+      type: object
+      required: [amountMinor, currency, display]
+      properties:
+        amountMinor:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Integer paisa
+          example: 125000
+        currency:
+          type: string
+          enum: [BDT]
+        display:
+          type: string
+          description: BDT formatted with two decimals
+          example: ৳1250.00
+    ClassFare:
+      type: object
+      required: [class, fare]
+      properties:
+        class:
+          $ref: '#/components/schemas/SeatClass'
+        fare:
+          $ref: '#/components/schemas/Fare'
+    ScheduleStop:
+      type: object
+      required: [stationCode, stationName, order]
+      properties:
+        stationCode:
+          $ref: '#/components/schemas/StationCode'
+        stationName:
+          type: string
+          example: Dhaka
+        order:
+          type: integer
+          minimum: 0
+        arrivalTime:
+          allOf:
+            - $ref: '#/components/schemas/LocalTime'
+          nullable: true
+        departureTime:
+          allOf:
+            - $ref: '#/components/schemas/LocalTime'
+          nullable: true
+    TrainSearchResult:
+      type: object
+      required: [trainNumber, origin, destination, durationMinutes, faresByClass]
+      properties:
+        trainNumber:
+          $ref: '#/components/schemas/TrainNumber'
+        name:
+          type: string
+          nullable: true
+          example: Intercity 101
+        origin:
+          type: object
+          required: [code, name, departureTime]
+          properties:
+            code:
+              $ref: '#/components/schemas/StationCode'
+            name:
+              type: string
+              example: Dhaka
+            departureTime:
+              $ref: '#/components/schemas/LocalTime'
+        destination:
+          type: object
+          required: [code, name, arrivalTime]
+          properties:
+            code:
+              $ref: '#/components/schemas/StationCode'
+            name:
+              type: string
+              example: Chittagong
+            arrivalTime:
+              $ref: '#/components/schemas/LocalTime'
+        durationMinutes:
+          type: integer
+          minimum: 0
+        faresByClass:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassFare'
+    TrainDetail:
+      type: object
+      required: [trainNumber, timezone, utcOffset, stops, faresByClass]
+      properties:
+        trainNumber:
+          $ref: '#/components/schemas/TrainNumber'
+        name:
+          type: string
+          nullable: true
+        timezone:
+          type: string
+          enum: [Asia/Dhaka]
+        utcOffset:
+          type: string
+          enum: ['+06:00']
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/ScheduleStop'
+        faresByClass:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassFare'
+    AvailabilitySeat:
+      type: object
+      required: [number, status]
+      properties:
+        number:
+          $ref: '#/components/schemas/SeatNumber'
+        status:
+          type: string
+          enum: [free, booked]
+    Booking:
+      type: object
+      required: [reference, status, trainNumber, journeyDate, class, seats, fare, createdAt]
+      properties:
+        reference:
+          $ref: '#/components/schemas/BookingReference'
+        status:
+          type: string
+          enum: [confirmed, cancelled]
+        trainNumber:
+          $ref: '#/components/schemas/TrainNumber'
+        journeyDate:
+          $ref: '#/components/schemas/JourneyDate'
+        class:
+          $ref: '#/components/schemas/SeatClass'
+        seats:
+          type: array
+          minItems: 1
+          maxItems: 6
+          items:
+            type: object
+            required: [number]
+            properties:
+              number:
+                $ref: '#/components/schemas/SeatNumber'
+        fare:
+          $ref: '#/components/schemas/Fare'
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      description: Unknown fields are ignored, not rejected.
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+    LoginRequest:
+      type: object
+      required: [email, password]
+      description: Unknown fields are ignored, not rejected.
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    CreateBookingRequest:
+      type: object
+      required: [trainNumber, journeyDate, class, seatNumbers]
+      description: Fare, status, owner, reference and reservation data are server-derived; unknown fields are ignored, not trusted.
+      properties:
+        trainNumber:
+          $ref: '#/components/schemas/TrainNumber'
+        journeyDate:
+          $ref: '#/components/schemas/JourneyDate'
+        class:
+          $ref: '#/components/schemas/SeatClass'
+        seatNumbers:
+          type: array
+          minItems: 1
+          maxItems: 6
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/SeatNumber'
+    ErrorDetail:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          example: seatNumbers
+        message:
+          type: string
+          example: Seat 12 is no longer available.
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - MALFORMED_JSON
+                - AUTH_REQUIRED
+                - AUTH_INVALID
+                - AUTH_EXPIRED
+                - AUTH_REVOKED
+                - CSRF_REJECTED
+                - NOT_FOUND
+                - EMAIL_TAKEN
+                - SEAT_CONFLICT
+                - BOOKING_ALREADY_CANCELLED
+                - DEPARTURE_PASSED
+                - VALIDATION_FAILED
+                - RATE_LIMITED
+                - INTERNAL_ERROR
+              example: VALIDATION_FAILED
+            message:
+              type: string
+              example: The request could not be validated.
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorDetail'
+            requestId:
+              type: string
+    RegisterResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [email, createdAt]
+          properties:
+            email:
+              type: string
+              format: email
+            createdAt:
+              $ref: '#/components/schemas/UtcTimestamp'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    LoginResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [email, expiresAt]
+          properties:
+            email:
+              type: string
+              format: email
+            expiresAt:
+              $ref: '#/components/schemas/UtcTimestamp'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    SearchTrainsResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainSearchResult'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    TrainDetailResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/TrainDetail'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    AvailabilityResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [trainNumber, journeyDate, class, seats]
+          properties:
+            trainNumber:
+              $ref: '#/components/schemas/TrainNumber'
+            journeyDate:
+              $ref: '#/components/schemas/JourneyDate'
+            class:
+              $ref: '#/components/schemas/SeatClass'
+            seats:
+              type: array
+              items:
+                $ref: '#/components/schemas/AvailabilitySeat'
+        meta:
+          type: object
+          required: [requestId, freeCount, bookedCount]
+          properties:
+            requestId:
+              type: string
+            timezone:
+              type: string
+              example: Asia/Dhaka
+            freeCount:
+              type: integer
+              minimum: 0
+            bookedCount:
+              type: integer
+              minimum: 0
+    BookingResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/Booking'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    BookingsListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    CancelBookingResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [reference, status]
+          properties:
+            reference:
+              $ref: '#/components/schemas/BookingReference'
+            status:
+              type: string
+              enum: [cancelled]
+            cancelledAt:
+              $ref: '#/components/schemas/UtcTimestamp'
+        meta:
+          $ref: '#/components/schemas/Meta'
+  responses:
+    BadRequest:
+      description: Malformed JSON
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Missing, invalid, expired or revoked session
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InvalidCredentials:
+      description: Invalid credentials (generic message; no account enumeration)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    CsrfRejected:
+      description: Missing or non-allowlisted Origin/Referer on a state-changing request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Unknown resource, or a booking owned by another passenger
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    EmailTaken:
+      description: Email already registered
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    SeatConflict:
+      description: One or more seats were reserved concurrently; no booking was created
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    CancelConflict:
+      description: BOOKING_ALREADY_CANCELLED (no state change) or DEPARTURE_PASSED (seats unchanged)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TooManyRequests:
+      description: Rate limit exceeded (Retry-After may be supplied)
+      headers:
+        Retry-After:
+          description: Seconds until the client may retry
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ValidationFailed:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalError:
+      description: Unexpected server fault; nothing sensitive is returned
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

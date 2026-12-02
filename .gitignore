@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+!.env.local.example
+backups/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
