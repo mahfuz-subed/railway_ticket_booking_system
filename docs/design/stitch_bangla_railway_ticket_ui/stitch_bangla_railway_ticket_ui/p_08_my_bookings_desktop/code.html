@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Tickets — My bookings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0B2A4A',
+        'green': '#1E7A5A',
+        'cream': '#F7F4EC',
+        'ink': '#12212E',
+        'muted': '#5B6B77',
+        'border': '#D8DEE4',
+        'amber': '#B45309',
+        'danger': '#B42318',
+        'surface': '#FFFFFF',
+        'on-navy': '#FFFFFF',
+        'on-green': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+      },
+      spacing: {
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'heading': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['2.5rem', { lineHeight: '1.1', fontWeight: '700' }],
+        'display-mobile': ['1.875rem', { lineHeight: '1.2', fontWeight: '700' }],
+        'heading-lg': ['1.75rem', { lineHeight: '1.2', fontWeight: '600' }],
+        'heading-md': ['1.25rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'body': ['1rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.875rem', { lineHeight: '1.45', fontWeight: '400' }],
+        'label': ['0.875rem', { lineHeight: '1.3', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'focus-response': '150ms',
+        'single-reveal': '300ms',
+      },
+      transitionDelay: {
+        'single-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'focus-response': 'ease-out',
+        'single-reveal': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+</head>
+<body class="bg-cream text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Skip link -->
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-sm focus:left-md focus:z-50 bg-navy text-on-navy focus:bg-surface focus:text-navy px-md py-sm rounded-sm focus:ring-2 focus:ring-green focus:ring-offset-2 font-label text-label">
+      Skip to main content
+    </a>
+
+    <!-- Global App Header (Passenger R-01) -->
+    <header class="sticky top-0 z-30 bg-navy text-on-navy rounded-none border-b border-border">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+        <a href="#" class="inline-flex items-center gap-sm text-on-navy rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <svg class="w-6 h-6 shrink-0 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="14" rx="2"></rect>
+            <path d="M5 11h14M9 17l-2 4M15 17l2 4M9 7h.01M15 7h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="heading-md" class="font-heading text-heading-md text-on-navy">Railway Tickets</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-lg">
+          <a href="#search" class="inline-flex items-center min-h-[44px] px-sm text-on-navy opacity-90 hover:opacity-100 font-label text-label rounded-sm transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Search</span>
+          </a>
+          <a href="#" aria-current="page" class="inline-flex items-center min-h-[44px] px-sm border-b-2 border-green text-on-navy font-label text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">My Bookings</span>
+          </a>
+          <div class="flex items-center gap-sm pl-md border-l border-border">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-90">
+              tariq.rahman@dhaka-rail.bd
+            </span>
+            <a href="#logout" class="inline-flex items-center min-h-[44px] px-md py-sm bg-surface text-navy rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+              <span data-design-text-token="label">Log out</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="flex-1 w-full max-w-[1120px] mx-auto px-lg py-xl flex flex-col gap-lg">
+      <!-- Page Title & State Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-1">
+          <h1 data-design-text-token="heading-lg" class="font-heading text-heading-lg text-navy">
+            My bookings
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+            Your intercity railway reservations, sorted newest first.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-md">
+          <!-- Quiet state preview bar -->
+          <div role="group" aria-label="Preview bookings state" class="inline-flex items-center gap-1 bg-surface border border-border rounded-sm p-1">
+            <button type="button" data-bookings-state="list" aria-pressed="true" class="px-sm py-1 rounded-sm font-label text-label bg-navy text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+              Bookings
+            </button>
+            <button type="button" data-bookings-state="empty" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+              Empty
+            </button>
+            <button type="button" data-bookings-state="loading" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+              Loading
+            </button>
+          </div>
+
+          <!-- COMPONENT: button-primary -->
+          <a href="#search" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Find trains</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bookings List View -->
+      <div id="bookings-list-view" class="flex flex-col gap-md">
+        <!-- Quiet Informational Counts Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-sm px-md py-sm bg-surface border border-border rounded-sm">
+          <div class="flex flex-wrap items-center gap-lg font-body text-body-sm">
+            <span class="text-ink tabular-nums">
+              Confirmed: <strong class="font-label text-green">2</strong>
+            </span>
+            <span class="text-ink tabular-nums">
+              Cancelled: <strong class="font-label text-muted">1</strong>
+            </span>
+          </div>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+            Sorted: newest first, times in Asia/Dhaka
+          </span>
+        </div>
+
+        <!-- Owned Bookings Table -->
+        <section aria-label="Owned bookings" class="bg-surface border border-border rounded-md overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-border bg-cream text-muted">
+                <th scope="col" class="px-lg py-md font-label text-label">Reference</th>
+                <th scope="col" class="px-lg py-md font-label text-label">Journey</th>
+                <th scope="col" class="px-lg py-md font-label text-label">Journey date</th>
+                <th scope="col" class="px-lg py-md font-label text-label">Seats</th>
+                <th scope="col" class="px-lg py-md font-label text-label">Status</th>
+                <th scope="col" class="px-lg py-md font-label text-label text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border font-body text-body text-ink">
+              <tr>
+                <td class="px-lg py-md font-label text-navy tabular-nums whitespace-nowrap">
+                  RTB-20261210-ABC123
+                </td>
+                <td class="px-lg py-md">
+                  <div class="flex flex-col">
+                    <span class="font-label text-ink">T101 · Subarna Express</span>
+                    <span class="font-body text-body-sm text-muted">Dhaka (DAC) → Chattogram (CHT)</span>
+                  </div>
+                </td>
+                <td class="px-lg py-md tabular-nums">2026-12-10 · 07:00</td>
+                <td class="px-lg py-md tabular-nums">2 seats (AC)</td>
+                <td class="px-lg py-md">
+                  <span class="inline-flex items-center px-sm py-1 rounded-sm bg-cream border border-border font-label text-label text-green">
+                    Confirmed
+                  </span>
+                </td>
+                <td class="px-lg py-md text-right">
+                  <a href="../p09-booking-detail-desktop/BookingDetailDesktop.html" class="inline-flex items-center min-h-[44px] px-sm font-label text-label text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+                    View ›
+                  </a>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="px-lg py-md font-label text-navy tabular-nums whitespace-nowrap">
+                  RTB-20261209-KLM402
+                </td>
+                <td class="px-lg py-md">
+                  <div class="flex flex-col">
+                    <span class="font-label text-ink">T102 · Parabat Express</span>
+                    <span class="font-body text-body-sm text-muted">Dhaka (DAC) → Sylhet (SYL)</span>
+                  </div>
+                </td>
+                <td class="px-lg py-md tabular-nums">2026-12-09 · 06:20</td>
+                <td class="px-lg py-md tabular-nums">1 seat (NON_AC)</td>
+                <td class="px-lg py-md">
+                  <span class="inline-flex items-center px-sm py-1 rounded-sm bg-cream border border-border font-label text-label text-green">
+                    Confirmed
+                  </span>
+                </td>
+                <td class="px-lg py-md text-right">
+                  <a href="../p09-booking-detail-desktop/BookingDetailDesktop.html" class="inline-flex items-center min-h-[44px] px-sm font-label text-label text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+                    View ›
+                  </a>
+                </td>
+              </tr>
+
+              <tr>
+                <td class="px-lg py-md font-label text-navy tabular-nums whitespace-nowrap">
+                  RTB-20261203-PQR819
+                </td>
+                <td class="px-lg py-md">
+                  <div class="flex flex-col">
+                    <span class="font-label text-ink">T103 · Silkcity Express</span>
+                    <span class="font-body text-body-sm text-muted">Dhaka (DAC) → Rajshahi (RAJ)</span>
+                  </div>
+                </td>
+                <td class="px-lg py-md tabular-nums">2026-12-03 · 14:30</td>
+                <td class="px-lg py-md tabular-nums">3 seats (AC)</td>
+                <td class="px-lg py-md">
+                  <span class="inline-flex items-center px-sm py-1 rounded-sm bg-cream border border-border font-label text-label text-danger">
+                    Cancelled
+                  </span>
+                </td>
+                <td class="px-lg py-md text-right">
+                  <a href="../p09-booking-detail-desktop/BookingDetailDesktop.html" class="inline-flex items-center min-h-[44px] px-sm font-label text-label text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+                    View ›
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- Empty State -->
+      <section id="bookings-empty-view" aria-labelledby="empty-heading" class="hidden bg-surface border border-border rounded-md p-xl flex flex-col items-start gap-md max-w-prose">
+        <h2 id="empty-heading" data-design-text-token="heading-md" class="font-heading text-heading-md text-navy">
+          No bookings yet
+        </h2>
+        <p data-design-text-token="body" class="font-body text-body text-muted">
+          No bookings yet. Find a train to get started.
+        </p>
+        <a href="#search" class="inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <span data-design-text-token="label">Find trains</span>
+        </a>
+      </section>
+
+      <!-- Loading State -->
+      <section id="bookings-loading-view" aria-label="Loading your bookings" aria-busy="true" class="hidden bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          Loading your bookings…
+        </p>
+        <div class="flex flex-col gap-sm" aria-hidden="true">
+          <div class="h-14 bg-cream border border-border rounded-sm"></div>
+          <div class="h-14 bg-cream border border-border rounded-sm"></div>
+          <div class="h-14 bg-cream border border-border rounded-sm"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Global App Footer -->
+    <footer class="border-t border-border bg-cream text-muted rounded-none">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          All times in Asia/Dhaka (UTC+06:00)
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          Fares shown in BDT, informational only — no payment is taken.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var stateBtns = document.querySelectorAll('[data-bookings-state]');
+      var listView = document.getElementById('bookings-list-view');
+      var emptyView = document.getElementById('bookings-empty-view');
+      var loadingView = document.getElementById('bookings-loading-view');
+
+      function setState(state) {
+        stateBtns.forEach(function (btn) {
+          var active = btn.getAttribute('data-bookings-state') === state;
+          btn.setAttribute('aria-pressed', String(active));
+          if (active) {
+            btn.classList.remove('bg-surface', 'text-muted');
+            btn.classList.add('bg-navy', 'text-on-navy');
+          } else {
+            btn.classList.remove('bg-navy', 'text-on-navy');
+            btn.classList.add('bg-surface', 'text-muted');
+          }
+        });
+
+        listView.classList.add('hidden');
+        emptyView.classList.add('hidden');
+        loadingView.classList.add('hidden');
+
+        if (state === 'list') {
+          listView.classList.remove('hidden');
+        } else if (state === 'empty') {
+          emptyView.classList.remove('hidden');
+        } else if (state === 'loading') {
+          loadingView.classList.remove('hidden');
+        }
+      }
+
+      stateBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setState(btn.getAttribute('data-bookings-state'));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

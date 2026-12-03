@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Tickets — Find intercity trains</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0B2A4A',
+        'green': '#1E7A5A',
+        'cream': '#F7F4EC',
+        'ink': '#12212E',
+        'muted': '#5B6B77',
+        'border': '#D8DEE4',
+        'amber': '#B45309',
+        'danger': '#B42318',
+        'surface': '#FFFFFF',
+        'on-navy': '#FFFFFF',
+        'on-green': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+      },
+      spacing: {
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'heading': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['2.5rem', { lineHeight: '1.1', fontWeight: '700' }],
+        'display-mobile': ['1.875rem', { lineHeight: '1.2', fontWeight: '700' }],
+        'heading-lg': ['1.75rem', { lineHeight: '1.2', fontWeight: '600' }],
+        'heading-md': ['1.25rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'body': ['1rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.875rem', { lineHeight: '1.45', fontWeight: '400' }],
+        'label': ['0.875rem', { lineHeight: '1.3', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'focus-response': '150ms',
+        'single-reveal': '300ms',
+      },
+      transitionDelay: {
+        'single-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'focus-response': 'ease-out',
+        'single-reveal': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>
+    @keyframes singleReveal {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .hero-single-reveal {
+      animation: singleReveal 300ms ease-out 0ms 1 both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-single-reveal {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Skip link -->
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-sm focus:left-md focus:z-50 bg-navy text-on-navy focus:bg-surface focus:text-navy px-md py-sm rounded-sm focus:ring-2 focus:ring-green focus:ring-offset-2 font-label text-label">
+      Skip to main content
+    </a>
+
+    <!-- Global App Header (Guest R-00) -->
+    <header class="sticky top-0 z-30 bg-navy text-on-navy rounded-none border-b border-border">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+        <a href="#" class="inline-flex items-center gap-sm text-on-navy rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <svg class="w-6 h-6 shrink-0 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="14" rx="2"></rect>
+            <path d="M5 11h14M9 17l-2 4M15 17l2 4M9 7h.01M15 7h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="heading-md" class="font-heading text-heading-md text-on-navy">Railway Tickets</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-lg">
+          <a href="#" aria-current="page" class="inline-flex items-center min-h-[44px] px-sm border-b-2 border-green text-on-navy font-label text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Search</span>
+          </a>
+          <a href="#login" class="inline-flex items-center min-h-[44px] px-sm text-on-navy opacity-90 hover:opacity-100 font-label text-label rounded-sm transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Log in</span>
+          </a>
+          <a href="#register" class="inline-flex items-center min-h-[44px] px-md py-sm bg-surface text-navy rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Register</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="flex-1 w-full max-w-[1120px] mx-auto px-lg py-xxl flex flex-col gap-xxl">
+      <!-- Hero + Search Form (left-aligned) -->
+      <section aria-labelledby="hero-title" class="hero-single-reveal flex flex-col items-start gap-lg">
+        <div class="text-left max-w-prose flex flex-col gap-sm">
+          <!-- COMPONENT: typography-display -->
+          <h1 id="hero-title" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display" class="font-display text-display text-navy text-balance">Find your intercity train</h1>
+          <!-- COMPONENT: typography-body -->
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body" class="font-body text-body text-muted text-pretty">Enter your departure station, arrival station, and journey date to check schedules and available seats without an account.</p>
+        </div>
+
+        <!-- Search Form Card -->
+        <form id="train-search-form" novalidate class="w-full bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+          <div id="search-error-summary" role="alert" class="hidden bg-surface text-danger border border-danger rounded-sm p-md">
+            <p data-design-text-token="label" class="font-label text-label text-danger">
+              Check the highlighted fields before searching.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-md items-start">
+            <!-- From Station -->
+            <div class="md:col-span-3">
+              <!-- COMPONENT: input-field-select -->
+              <label data-component-id="input-field-select" data-component-type="input-field" data-component-variant="select" class="flex flex-col gap-sm">
+                <span data-design-text-token="label" class="font-label text-label text-ink">From</span>
+                <select id="origin-select" name="origin" aria-describedby="origin-hint origin-error" class="min-h-[44px] px-md py-[12px] bg-surface text-ink border border-border rounded-sm font-body text-body transition-colors duration-focus-response ease-focus-response focus:outline-none focus:ring-2 focus:ring-green focus:ring-offset-2 focus:border-green">
+                  <option value>Select departure station</option>
+                  <option value="DAC" selected>DAC — Dhaka (Kamalapur)</option>
+                  <option value="CHT">CHT — Chattogram</option>
+                  <option value="SYL">SYL — Sylhet</option>
+                  <option value="RAJ">RAJ — Rajshahi</option>
+                  <option value="KHL">KHL — Khulna</option>
+                </select>
+                <span id="origin-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Departure station</span>
+                <span id="origin-error" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-danger">
+                  Choose a departure station.
+                </span>
+              </label>
+            </div>
+
+            <!-- To Station -->
+            <div class="md:col-span-3">
+              <!-- COMPONENT: input-field-select -->
+              <label data-component-id="input-field-select" data-component-type="input-field" data-component-variant="select" class="flex flex-col gap-sm">
+                <span data-design-text-token="label" class="font-label text-label text-ink">To</span>
+                <select id="destination-select" name="destination" aria-describedby="destination-hint destination-error" class="min-h-[44px] px-md py-[12px] bg-surface text-ink border border-border rounded-sm font-body text-body transition-colors duration-focus-response ease-focus-response focus:outline-none focus:ring-2 focus:ring-green focus:ring-offset-2 focus:border-green">
+                  <option value>Select arrival station</option>
+                  <option value="CHT" selected>CHT — Chattogram</option>
+                  <option value="DAC">DAC — Dhaka (Kamalapur)</option>
+                  <option value="SYL">SYL — Sylhet</option>
+                  <option value="RAJ">RAJ — Rajshahi</option>
+                  <option value="KHL">KHL — Khulna</option>
+                </select>
+                <span id="destination-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Arrival station</span>
+                <span id="destination-error" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-danger">
+                  Choose an arrival station.
+                </span>
+              </label>
+            </div>
+
+            <!-- Journey Date -->
+            <div class="md:col-span-3">
+              <!-- COMPONENT: input-field-text -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-sm">
+                <span data-design-text-token="label" class="font-label text-label text-ink">Journey date</span>
+                <input id="date-input" name="date" type="date" value="2026-12-10" min="2026-12-01" placeholder="YYYY-MM-DD" aria-describedby="date-hint date-error" class="min-h-[44px] px-md py-[12px] bg-surface text-ink border border-border rounded-sm font-body text-body tabular-nums transition-colors duration-focus-response ease-focus-response focus:outline-none focus:ring-2 focus:ring-green focus:ring-offset-2 focus:border-green">
+                <span id="date-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Times shown in Asia/Dhaka</span>
+                <span id="date-error" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-danger">
+                  Choose today or a future date.
+                </span>
+              </label>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="md:col-span-3 md:pt-[26px]">
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+                <span data-design-text-token="label">Find trains</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-dashed border-border pt-md flex flex-wrap items-center justify-between gap-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+              Calendar date format: YYYY-MM-DD, all times in Asia/Dhaka (UTC+06:00)
+            </span>
+            <button id="toggle-validation-demo" type="button" class="font-label text-label text-navy underline underline-offset-4 hover:text-green rounded-sm px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+              Preview validation state
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Quiet Counter Guidance (per ui-ux-plan.md §5.1) -->
+      <section aria-labelledby="why-heading" class="max-w-2xl flex flex-col gap-md">
+        <h2 id="why-heading" data-design-text-token="heading-md" class="font-heading text-heading-md text-navy">
+          At the counter, without the queue
+        </h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-3 gap-lg border-t border-border pt-md">
+          <li class="flex flex-col gap-1">
+            <span data-design-text-token="label" class="font-label text-label text-navy">Search without an account</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+              Check schedules, stops, and BDT fares before signing in.
+            </span>
+          </li>
+          <li class="flex flex-col gap-1">
+            <span data-design-text-token="label" class="font-label text-label text-navy">See available seats first</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+              Choose 1 to 6 seats from a numbered list in AC or NON_AC.
+            </span>
+          </li>
+          <li class="flex flex-col gap-1">
+            <span data-design-text-token="label" class="font-label text-label text-navy">Sign in only to reserve</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+              Your train, date, and seats stay saved while you log in.
+            </span>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Global App Footer -->
+    <footer class="border-t border-border bg-cream text-muted rounded-none">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          All times in Asia/Dhaka (UTC+06:00)
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          Fares shown in BDT, informational only — no payment is taken.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById('train-search-form');
+      var origin = document.getElementById('origin-select');
+      var destination = document.getElementById('destination-select');
+      var dateInput = document.getElementById('date-input');
+      var summary = document.getElementById('search-error-summary');
+      var originError = document.getElementById('origin-error');
+      var destError = document.getElementById('destination-error');
+      var dateError = document.getElementById('date-error');
+      var toggleBtn = document.getElementById('toggle-validation-demo');
+      var todayStr = '2026-12-01';
+      var previewActive = false;
+
+      if (!form) return;
+
+      function setFieldError(el, errEl, message) {
+        if (message) {
+          errEl.textContent = message;
+          errEl.classList.remove('hidden');
+          el.setAttribute('aria-invalid', 'true');
+          el.classList.remove('border-border');
+          el.classList.add('border-2', 'border-danger');
+        } else {
+          errEl.classList.add('hidden');
+          el.removeAttribute('aria-invalid');
+          el.classList.remove('border-2', 'border-danger');
+          el.classList.add('border-border');
+        }
+      }
+
+      function validateForm() {
+        var originMsg = !origin.value ? 'Choose a departure station.' : '';
+        var destMsg = !destination.value
+          ? 'Choose an arrival station.'
+          : origin.value && origin.value === destination.value
+            ? 'Origin and destination must differ.'
+            : '';
+        var dateMsg = !dateInput.value
+          ? 'Enter a journey date in YYYY-MM-DD format.'
+          : dateInput.value < todayStr
+            ? 'Choose today or a future date.'
+            : '';
+
+        setFieldError(origin, originError, originMsg);
+        setFieldError(destination, destError, destMsg);
+        setFieldError(dateInput, dateError, dateMsg);
+
+        var hasErrors = Boolean(originMsg || destMsg || dateMsg);
+        if (hasErrors) {
+          summary.classList.remove('hidden');
+        } else {
+          summary.classList.add('hidden');
+        }
+        return !hasErrors;
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!validateForm()) {
+          var firstInvalid = form.querySelector('[aria-invalid="true"]');
+          if (firstInvalid) firstInvalid.focus();
+        } else {
+          window.location.href = '../p02-search-results-desktop/SearchResultsDesktop.html';
+        }
+      });
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          previewActive = !previewActive;
+          if (previewActive) {
+            origin.value = '';
+            destination.value = '';
+            dateInput.value = '2026-11-15';
+            validateForm();
+            toggleBtn.textContent = 'Reset valid example';
+          } else {
+            origin.value = 'DAC';
+            destination.value = 'CHT';
+            dateInput.value = '2026-12-10';
+            validateForm();
+            toggleBtn.textContent = 'Preview validation state';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

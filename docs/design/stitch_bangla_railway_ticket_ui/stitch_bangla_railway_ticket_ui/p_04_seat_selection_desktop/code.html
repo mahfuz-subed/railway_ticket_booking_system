@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Tickets — Choose seats for T101 Subarna Express</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0B2A4A',
+        'green': '#1E7A5A',
+        'cream': '#F7F4EC',
+        'ink': '#12212E',
+        'muted': '#5B6B77',
+        'border': '#D8DEE4',
+        'amber': '#B45309',
+        'danger': '#B42318',
+        'surface': '#FFFFFF',
+        'on-navy': '#FFFFFF',
+        'on-green': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+      },
+      spacing: {
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'heading': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['2.5rem', { lineHeight: '1.1', fontWeight: '700' }],
+        'display-mobile': ['1.875rem', { lineHeight: '1.2', fontWeight: '700' }],
+        'heading-lg': ['1.75rem', { lineHeight: '1.2', fontWeight: '600' }],
+        'heading-md': ['1.25rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'body': ['1rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.875rem', { lineHeight: '1.45', fontWeight: '400' }],
+        'label': ['0.875rem', { lineHeight: '1.3', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'focus-response': '150ms',
+        'single-reveal': '300ms',
+      },
+      transitionDelay: {
+        'single-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'focus-response': 'ease-out',
+        'single-reveal': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+</head>
+<body class="bg-cream text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Skip link -->
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-sm focus:left-md focus:z-50 bg-navy text-on-navy focus:bg-surface focus:text-navy px-md py-sm rounded-sm focus:ring-2 focus:ring-green focus:ring-offset-2 font-label text-label">
+      Skip to main content
+    </a>
+
+    <!-- Global App Header (Guest R-00) -->
+    <header class="sticky top-0 z-30 bg-navy text-on-navy rounded-none border-b border-border">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+        <a href="#" class="inline-flex items-center gap-sm text-on-navy rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <svg class="w-6 h-6 shrink-0 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="14" rx="2"></rect>
+            <path d="M5 11h14M9 17l-2 4M15 17l2 4M9 7h.01M15 7h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="heading-md" class="font-heading text-heading-md text-on-navy">Railway Tickets</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-lg">
+          <a href="#" aria-current="page" class="inline-flex items-center min-h-[44px] px-sm border-b-2 border-green text-on-navy font-label text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Search</span>
+          </a>
+          <a href="#login" class="inline-flex items-center min-h-[44px] px-sm text-on-navy opacity-90 hover:opacity-100 font-label text-label rounded-sm transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Log in</span>
+          </a>
+          <a href="#register" class="inline-flex items-center min-h-[44px] px-md py-sm bg-surface text-navy rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Register</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="flex-1 w-full max-w-[1120px] mx-auto px-lg py-xl flex flex-col gap-lg">
+      <!-- Wayfinding & State Preview Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-sm font-body text-body-sm text-muted">
+          <a href="#" class="text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Home
+          </a>
+          <span aria-hidden="true">›</span>
+          <a href="#search" class="text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Search
+          </a>
+          <span aria-hidden="true">›</span>
+          <a href="#train" class="text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 tabular-nums">
+            T101
+          </a>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page" class="text-ink font-label text-label">Seats</span>
+        </nav>
+
+        <!-- State Preview Switcher -->
+        <div role="group" aria-label="Preview seat selection state" class="inline-flex flex-wrap items-center gap-1 bg-surface border border-border rounded-sm p-1">
+          <button type="button" data-demo-state="selected" aria-pressed="true" class="px-sm py-1 rounded-sm font-label text-label bg-navy text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            2 selected
+          </button>
+          <button type="button" data-demo-state="none" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            None selected
+          </button>
+          <button type="button" data-demo-state="limit" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            6 selected (limit)
+          </button>
+          <button type="button" data-demo-state="conflict-409" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            409 conflict
+          </button>
+          <button type="button" data-demo-state="expired-401" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            401 session expired
+          </button>
+        </div>
+      </div>
+
+      <!-- Journey Recap Header -->
+      <section aria-labelledby="recap-heading" class="bg-surface border border-border rounded-md p-lg flex flex-wrap items-center justify-between gap-md">
+        <div class="flex flex-col gap-1">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums">
+            T101 · Subarna Express · 2026-12-10 · 07:00 → 12:15 (5h 15m)
+          </p>
+          <h1 id="recap-heading" data-design-text-token="heading-lg" class="font-heading text-heading-lg text-navy">
+            Choose seats: Dhaka (DAC) to Chattogram (CHT)
+          </h1>
+        </div>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          All times in Asia/Dhaka (UTC+06:00)
+        </span>
+      </section>
+
+      <!-- 409 Seat Conflict Error Banner -->
+      <div id="banner-409" role="alert" aria-label="Seat conflict error" data-component-id="banner-error" data-component-type="banner" data-component-variant="error" class="hidden bg-surface text-danger border border-danger rounded-sm p-md flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-start gap-md">
+          <svg class="w-5 h-5 shrink-0 mt-0.5 text-danger" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5"></circle>
+            <path d="M10 6.5v4.5M10 13.5h.01" stroke-linecap="round"></path>
+          </svg>
+          <div>
+            <h2 data-design-text-token="label" class="font-label text-label text-danger">Seat 12 was just booked</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink">
+              That seat was just taken. Choose another seat.
+            </p>
+          </div>
+        </div>
+        <button id="refresh-availability-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-md py-sm bg-surface text-navy border border-border rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <span data-design-text-token="label">Refresh availability</span>
+        </button>
+      </div>
+
+      <!-- 401 Session Expired Warning Banner -->
+      <div id="banner-401" role="status" aria-label="Session expired notice" data-component-id="banner-warning" data-component-type="banner" data-component-variant="warning" class="hidden bg-surface text-amber border border-border rounded-sm p-md flex flex-wrap items-center justify-between gap-md">
+        <div class="flex items-start gap-md">
+          <svg class="w-5 h-5 shrink-0 mt-0.5 text-amber" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M10 3L2.5 16.5h15L10 3z" stroke-linejoin="round"></path>
+            <path d="M10 8v4M10 14.5h.01" stroke-linecap="round"></path>
+          </svg>
+          <div>
+            <h2 data-design-text-token="label" class="font-label text-label text-amber">Your session expired</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink">
+              Log in to continue — your selection (T101, 2026-12-10, AC seats 11, 13) is saved.
+            </p>
+          </div>
+        </div>
+        <a href="#login" class="inline-flex items-center justify-center min-h-[44px] px-md py-sm bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <span data-design-text-token="label">Log in</span>
+        </a>
+      </div>
+
+      <!-- Two-Column Seat Selection Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <!-- Left Column: Class Tabs & Numbered Seat List -->
+        <section aria-labelledby="seat-list-heading" class="lg:col-span-8 bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-md border-b border-border pb-md">
+            <div>
+              <h2 id="seat-list-heading" data-design-text-token="heading-md" class="font-heading text-heading-md text-navy">
+                Available seats
+              </h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+                Choose 1 to 6 free seats. Booked seats cannot be selected.
+              </p>
+            </div>
+
+            <!-- Class Tabs -->
+            <div role="tablist" aria-label="Travel class" class="inline-flex items-center gap-sm">
+              <button type="button" role="tab" id="tab-ac" aria-selected="true" data-class-tab="AC" class="min-h-[44px] px-md py-sm rounded-sm font-label text-label bg-navy text-on-navy border border-navy transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 tabular-nums">
+                AC · ৳1,250.00
+              </button>
+              <button type="button" role="tab" id="tab-non-ac" aria-selected="false" data-class-tab="NON_AC" class="min-h-[44px] px-md py-sm rounded-sm font-label text-label bg-surface text-navy border border-border hover:bg-cream transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 tabular-nums">
+                NON_AC · ৳800.00
+              </button>
+            </div>
+          </div>
+
+          <!-- 6-Seat Limit Reached Notice -->
+          <div id="limit-notice" role="status" aria-live="polite" class="hidden bg-cream text-amber border border-border rounded-sm p-md">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-amber">
+              Maximum of 6 seats selected. Deselect a seat to choose another.
+            </p>
+          </div>
+
+          <!-- Plain Numbered Seat List (2 columns on desktop) -->
+          <div id="seat-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-sm" role="group" aria-label="Numbered seats">
+            <!-- Populated by script -->
+          </div>
+        </section>
+
+        <!-- Right Column: Sticky Selection Summary -->
+        <aside aria-labelledby="summary-heading" class="lg:col-span-4 lg:sticky lg:top-[92px]">
+          <div class="bg-cream border border-border rounded-md p-lg flex flex-col gap-md">
+            <header class="border-b border-dashed border-border pb-md flex items-baseline justify-between gap-sm">
+              <h2 id="summary-heading" data-design-text-token="heading-md" class="font-heading text-heading-md text-navy">
+                Selection summary
+              </h2>
+              <span id="summary-class-badge" data-design-text-token="label" class="font-label text-label text-navy">
+                AC
+              </span>
+            </header>
+
+            <dl class="flex flex-col gap-sm font-body text-body-sm" aria-live="polite">
+              <div class="flex items-baseline justify-between gap-md">
+                <dt class="text-muted">Train</dt>
+                <dd class="font-label text-ink tabular-nums">T101 · DAC → CHT</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-md">
+                <dt class="text-muted">Journey date</dt>
+                <dd class="font-label text-ink tabular-nums">2026-12-10</dd>
+              </div>
+              <div class="flex items-baseline justify-between gap-md">
+                <dt class="text-muted">Selected seats</dt>
+                <dd id="summary-seats" class="font-label text-navy tabular-nums">11, 13 (2 seats)</dd>
+              </div>
+            </dl>
+
+            <div class="border-t border-dashed border-border pt-md flex flex-col gap-1">
+              <div class="flex items-baseline justify-between gap-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Fare (informational)</span>
+                <span id="summary-fare" data-design-text-token="heading-md" class="font-heading text-heading-md text-navy tabular-nums">৳2,500.00</span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+                No payment is taken.
+              </p>
+            </div>
+
+            <p id="summary-empty-hint" class="hidden font-body text-body-sm text-muted">
+              No seats selected yet. Choose 1–6 free seats from the list.
+            </p>
+
+            <!-- Primary Action: prompts login/register when guest -->
+            <!-- COMPONENT: button-primary -->
+            <button id="book-seats-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span data-design-text-token="label">Log in to book these seats</span>
+            </button>
+
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+              Your chosen train, date, and seats stay saved while you log in or register.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Global App Footer -->
+    <footer class="border-t border-border bg-cream text-muted rounded-none">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          All times in Asia/Dhaka (UTC+06:00)
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          Fares shown in BDT, informational only — no payment is taken.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var fareByClass = { AC: 1250, NON_AC: 800 };
+      var currentClass = 'AC';
+      var bookedSeats = [2, 5, 8, 12, 16, 19];
+      var selectedSeats = [11, 13];
+      var maxSeats = 6;
+
+      var seatGrid = document.getElementById('seat-grid');
+      var summarySeats = document.getElementById('summary-seats');
+      var summaryFare = document.getElementById('summary-fare');
+      var summaryClass = document.getElementById('summary-class-badge');
+      var summaryEmptyHint = document.getElementById('summary-empty-hint');
+      var bookBtn = document.getElementById('book-seats-btn');
+      var limitNotice = document.getElementById('limit-notice');
+      var banner409 = document.getElementById('banner-409');
+      var banner401 = document.getElementById('banner-401');
+      var classTabs = document.querySelectorAll('[data-class-tab]');
+      var demoBtns = document.querySelectorAll('[data-demo-state]');
+      var refreshBtn = document.getElementById('refresh-availability-btn');
+
+      function formatBDT(amount) {
+        return '৳' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function renderSeats() {
+        seatGrid.innerHTML = '';
+        var limitReached = selectedSeats.length >= maxSeats;
+
+        for (var i = 1; i <= 16; i++) {
+          var isBooked = bookedSeats.indexOf(i) !== -1;
+          var isSelected = selectedSeats.indexOf(i) !== -1;
+          var isDisabled = isBooked || (!isSelected && limitReached);
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-seat-num', String(i));
+          btn.disabled = isDisabled;
+          btn.setAttribute('aria-pressed', String(isSelected));
+
+          var baseClass = 'min-h-[44px] px-md py-sm rounded-sm border flex items-center justify-between gap-sm font-label text-label transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 ';
+          if (isBooked) {
+            btn.className = baseClass + 'bg-cream text-muted border-border cursor-not-allowed';
+          } else if (isSelected) {
+            btn.className = baseClass + 'bg-green text-on-green border-green';
+          } else if (limitReached) {
+            btn.className = baseClass + 'bg-cream text-muted border-border cursor-not-allowed';
+          } else {
+            btn.className = baseClass + 'bg-surface text-ink border-border hover:bg-cream';
+          }
+
+          var left = document.createElement('span');
+          left.className = 'tabular-nums';
+          left.textContent = 'Seat ' + i;
+
+          var right = document.createElement('span');
+          right.className = 'font-body text-body-sm';
+          right.textContent = isBooked ? 'Booked' : (isSelected ? 'Selected' : 'Free');
+
+          btn.appendChild(left);
+          btn.appendChild(right);
+
+          if (!isBooked) {
+            btn.addEventListener('click', (function (seatNum) {
+              return function () {
+                toggleSeat(seatNum);
+              };
+            })(i));
+          }
+
+          seatGrid.appendChild(btn);
+        }
+
+        updateSummary();
+      }
+
+      function updateSummary() {
+        var sorted = selectedSeats.slice().sort(function (a, b) { return a - b; });
+        summaryClass.textContent = currentClass;
+
+        if (sorted.length === 0) {
+          summarySeats.textContent = 'None';
+          summaryFare.textContent = formatBDT(0);
+          summaryEmptyHint.classList.remove('hidden');
+          bookBtn.disabled = true;
+        } else {
+          var label = sorted.length === 1 ? '1 seat' : sorted.length + ' seats';
+          summarySeats.textContent = sorted.join(', ') + ' (' + label + ')';
+          summaryFare.textContent = formatBDT(sorted.length * fareByClass[currentClass]);
+          summaryEmptyHint.classList.add('hidden');
+          bookBtn.disabled = false;
+        }
+
+        if (sorted.length >= maxSeats) {
+          limitNotice.classList.remove('hidden');
+        } else {
+          limitNotice.classList.add('hidden');
+        }
+      }
+
+      function toggleSeat(num) {
+        var idx = selectedSeats.indexOf(num);
+        if (idx !== -1) {
+          selectedSeats.splice(idx, 1);
+        } else if (selectedSeats.length < maxSeats) {
+          selectedSeats.push(num);
+        }
+        renderSeats();
+      }
+
+      function setDemoState(state) {
+        demoBtns.forEach(function (btn) {
+          var active = btn.getAttribute('data-demo-state') === state;
+          btn.setAttribute('aria-pressed', String(active));
+          if (active) {
+            btn.classList.remove('bg-surface', 'text-muted');
+            btn.classList.add('bg-navy', 'text-on-navy');
+          } else {
+            btn.classList.remove('bg-navy', 'text-on-navy');
+            btn.classList.add('bg-surface', 'text-muted');
+          }
+        });
+
+        banner409.classList.add('hidden');
+        banner401.classList.add('hidden');
+
+        if (state === 'none') {
+          selectedSeats = [];
+        } else if (state === 'selected') {
+          selectedSeats = [11, 13];
+        } else if (state === 'limit') {
+          selectedSeats = [1, 3, 4, 6, 7, 9];
+        } else if (state === 'conflict-409') {
+          selectedSeats = [11, 13];
+          banner409.classList.remove('hidden');
+        } else if (state === 'expired-401') {
+          selectedSeats = [11, 13];
+          banner401.classList.remove('hidden');
+        }
+        renderSeats();
+      }
+
+      classTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          currentClass = tab.getAttribute('data-class-tab');
+          classTabs.forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', String(active));
+            if (active) {
+              t.classList.remove('bg-surface', 'text-navy', 'border-border');
+              t.classList.add('bg-navy', 'text-on-navy', 'border-navy');
+            } else {
+              t.classList.remove('bg-navy', 'text-on-navy', 'border-navy');
+              t.classList.add('bg-surface', 'text-navy', 'border-border');
+            }
+          });
+          updateSummary();
+        });
+      });
+
+      demoBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setDemoState(btn.getAttribute('data-demo-state'));
+        });
+      });
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', function () {
+          banner409.classList.add('hidden');
+          setDemoState('selected');
+        });
+      }
+
+      var isAuthed = window.location.search.indexOf('auth=1') !== -1;
+      if (isAuthed && bookBtn) {
+        var btnSpan = bookBtn.querySelector('span');
+        if (btnSpan) btnSpan.textContent = 'Confirm booking';
+      }
+
+      if (bookBtn) {
+        bookBtn.addEventListener('click', function () {
+          if (bookBtn.disabled) return;
+          if (isAuthed) {
+            window.location.href = '../p07-booking-confirmation-desktop/BookingConfirmationDesktop.html';
+          } else {
+            window.location.href = '../p05-login-desktop/LoginDesktop.html';
+          }
+        });
+      }
+
+      renderSeats();
+    })();
+  </script>
+
+
+</body></html>

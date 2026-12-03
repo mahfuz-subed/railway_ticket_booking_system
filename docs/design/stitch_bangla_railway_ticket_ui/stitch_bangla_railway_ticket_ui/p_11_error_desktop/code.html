@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Tickets — Something went wrong</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0B2A4A',
+        'green': '#1E7A5A',
+        'cream': '#F7F4EC',
+        'ink': '#12212E',
+        'muted': '#5B6B77',
+        'border': '#D8DEE4',
+        'amber': '#B45309',
+        'danger': '#B42318',
+        'surface': '#FFFFFF',
+        'on-navy': '#FFFFFF',
+        'on-green': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+      },
+      spacing: {
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'heading': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['2.5rem', { lineHeight: '1.1', fontWeight: '700' }],
+        'display-mobile': ['1.875rem', { lineHeight: '1.2', fontWeight: '700' }],
+        'heading-lg': ['1.75rem', { lineHeight: '1.2', fontWeight: '600' }],
+        'heading-md': ['1.25rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'body': ['1rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.875rem', { lineHeight: '1.45', fontWeight: '400' }],
+        'label': ['0.875rem', { lineHeight: '1.3', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'focus-response': '150ms',
+        'single-reveal': '300ms',
+      },
+      transitionDelay: {
+        'single-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'focus-response': 'ease-out',
+        'single-reveal': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+</head>
+<body class="bg-cream text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Skip link -->
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-sm focus:left-md focus:z-50 bg-navy text-on-navy focus:bg-surface focus:text-navy px-md py-sm rounded-sm focus:ring-2 focus:ring-green focus:ring-offset-2 font-label text-label">
+      Skip to main content
+    </a>
+
+    <!-- Global App Header (Guest R-00) -->
+    <header class="sticky top-0 z-30 bg-navy text-on-navy rounded-none border-b border-border">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+        <a href="#" class="inline-flex items-center gap-sm text-on-navy rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <svg class="w-6 h-6 shrink-0 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="14" rx="2"></rect>
+            <path d="M5 11h14M9 17l-2 4M15 17l2 4M9 7h.01M15 7h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="heading-md" class="font-heading text-heading-md text-on-navy">Railway Tickets</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-lg">
+          <a href="#search" class="inline-flex items-center min-h-[44px] px-sm text-on-navy opacity-90 hover:opacity-100 font-label text-label rounded-sm transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Search</span>
+          </a>
+          <a href="#login" class="inline-flex items-center min-h-[44px] px-sm text-on-navy opacity-90 hover:opacity-100 font-label text-label rounded-sm transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Log in</span>
+          </a>
+          <a href="#register" class="inline-flex items-center min-h-[44px] px-md py-sm bg-surface text-navy rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Register</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="flex-1 w-full max-w-[1120px] mx-auto px-lg py-xxl flex flex-col items-center justify-center">
+      <section aria-labelledby="error-heading" class="w-full max-w-lg bg-surface border border-border rounded-md p-xl flex flex-col items-start gap-md">
+        <h1 id="error-heading" data-design-text-token="heading-lg" class="font-heading text-heading-lg text-navy">
+          Something went wrong. Try again.
+        </h1>
+        <p data-design-text-token="body" class="font-body text-body text-muted text-pretty">
+          The page could not finish loading. Reload to continue where you left off.
+        </p>
+        <!-- COMPONENT: button-primary -->
+        <button id="retry-page-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="window.location.reload()" class="inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <span data-design-text-token="label">Try again</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Global App Footer -->
+    <footer class="border-t border-border bg-cream text-muted rounded-none">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          All times in Asia/Dhaka (UTC+06:00)
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          Fares shown in BDT, informational only — no payment is taken.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Tickets — Log in</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0B2A4A',
+        'green': '#1E7A5A',
+        'cream': '#F7F4EC',
+        'ink': '#12212E',
+        'muted': '#5B6B77',
+        'border': '#D8DEE4',
+        'amber': '#B45309',
+        'danger': '#B42318',
+        'surface': '#FFFFFF',
+        'on-navy': '#FFFFFF',
+        'on-green': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+      },
+      spacing: {
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'heading': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['2.5rem', { lineHeight: '1.1', fontWeight: '700' }],
+        'display-mobile': ['1.875rem', { lineHeight: '1.2', fontWeight: '700' }],
+        'heading-lg': ['1.75rem', { lineHeight: '1.2', fontWeight: '600' }],
+        'heading-md': ['1.25rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'body': ['1rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.875rem', { lineHeight: '1.45', fontWeight: '400' }],
+        'label': ['0.875rem', { lineHeight: '1.3', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'focus-response': '150ms',
+        'single-reveal': '300ms',
+      },
+      transitionDelay: {
+        'single-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'focus-response': 'ease-out',
+        'single-reveal': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+</head>
+<body class="bg-cream text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Skip link -->
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-sm focus:left-md focus:z-50 bg-navy text-on-navy focus:bg-surface focus:text-navy px-md py-sm rounded-sm focus:ring-2 focus:ring-green focus:ring-offset-2 font-label text-label">
+      Skip to main content
+    </a>
+
+    <!-- Global App Header (Guest R-00) -->
+    <header class="sticky top-0 z-30 bg-navy text-on-navy rounded-none border-b border-border">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+        <a href="#" class="inline-flex items-center gap-sm text-on-navy rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <svg class="w-6 h-6 shrink-0 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="14" rx="2"></rect>
+            <path d="M5 11h14M9 17l-2 4M15 17l2 4M9 7h.01M15 7h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="heading-md" class="font-heading text-heading-md text-on-navy">Railway Tickets</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-lg">
+          <a href="#search" class="inline-flex items-center min-h-[44px] px-sm text-on-navy opacity-90 hover:opacity-100 font-label text-label rounded-sm transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Search</span>
+          </a>
+          <a href="#" aria-current="page" class="inline-flex items-center min-h-[44px] px-sm border-b-2 border-green text-on-navy font-label text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Log in</span>
+          </a>
+          <a href="#register" class="inline-flex items-center min-h-[44px] px-md py-sm bg-surface text-navy rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Register</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="flex-1 w-full max-w-[1120px] mx-auto px-lg py-xxl flex flex-col items-center justify-center gap-lg">
+      <!-- Quiet state preview bar -->
+      <div role="group" aria-label="Preview login state" class="inline-flex flex-wrap items-center gap-1 bg-surface border border-border rounded-sm p-1">
+        <button type="button" data-login-state="default" aria-pressed="true" class="px-sm py-1 rounded-sm font-label text-label bg-navy text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          Default
+        </button>
+        <button type="button" data-login-state="validation" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          Validation error
+        </button>
+        <button type="button" data-login-state="credentials" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          Incorrect credentials
+        </button>
+      </div>
+
+      <!-- Focused Login Card -->
+      <section aria-labelledby="login-heading" class="w-full max-w-md bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+        <header class="flex flex-col gap-1">
+          <h1 id="login-heading" data-design-text-token="heading-lg" class="font-heading text-heading-lg text-navy">
+            Log in
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+            Sign in with your passenger account to complete your booking.
+          </p>
+        </header>
+
+        <!-- Saved Seat Selection Notice -->
+        <div class="bg-cream border border-border rounded-sm p-md flex flex-col gap-1">
+          <p data-design-text-token="label" class="font-label text-label text-navy">
+            Your seat selection is saved and will be waiting for you.
+          </p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums">
+            T101 · DAC → CHT · 2026-12-10 · AC seats 11, 13
+          </p>
+        </div>
+
+        <!-- Generic Credentials Error Banner -->
+        <div id="auth-error-banner" role="alert" data-component-id="banner-error" data-component-type="banner" data-component-variant="error" class="hidden bg-surface text-danger border border-danger rounded-sm p-md flex items-start gap-sm">
+          <svg class="w-5 h-5 shrink-0 mt-0.5 text-danger" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5"></circle>
+            <path d="M10 6.5v4.5M10 13.5h.01" stroke-linecap="round"></path>
+          </svg>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-danger">
+            Email or password is incorrect.
+          </p>
+        </div>
+
+        <form id="login-form" novalidate class="flex flex-col gap-md">
+          <!-- Email -->
+          <!-- COMPONENT: input-field-text -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-sm">
+            <span data-design-text-token="label" class="font-label text-label text-ink">Email</span>
+            <input id="login-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="passenger@example.com" aria-describedby="email-error" class="min-h-[44px] px-md py-[12px] bg-surface text-ink border border-border rounded-sm font-body text-body transition-colors duration-focus-response ease-focus-response focus:outline-none focus:ring-2 focus:ring-green focus:ring-offset-2 focus:border-green">
+            <span id="email-error" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-danger">
+              Enter a valid email address.
+            </span>
+          </label>
+
+          <!-- Password -->
+          <div class="flex flex-col gap-sm">
+            <label for="login-password" data-design-text-token="label" class="font-label text-label text-ink">
+              Password
+            </label>
+            <div class="relative flex items-center">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="password-error" class="w-full min-h-[44px] pl-md pr-xl py-[12px] bg-surface text-ink border border-border rounded-sm font-body text-body transition-colors duration-focus-response ease-focus-response focus:outline-none focus:ring-2 focus:ring-green focus:ring-offset-2 focus:border-green">
+              <button id="toggle-password-btn" type="button" aria-label="Show password" class="absolute right-sm inline-flex items-center justify-center px-sm py-1 text-muted hover:text-navy font-label text-label rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+                Show
+              </button>
+            </div>
+            <span id="password-error" role="alert" data-design-text-token="body-sm" class="hidden font-body text-body-sm text-danger">
+              Enter your password.
+            </span>
+          </div>
+
+          <!-- Primary Action -->
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Log in</span>
+          </button>
+        </form>
+
+        <footer class="border-t border-border pt-md flex items-center justify-between gap-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+            New to Railway Tickets?
+          </span>
+          <a href="#register" class="font-label text-label text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Register
+          </a>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Global App Footer -->
+    <footer class="border-t border-border bg-cream text-muted rounded-none">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          All times in Asia/Dhaka (UTC+06:00)
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          Fares shown in BDT, informational only — no payment is taken.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById('login-form');
+      var emailInput = document.getElementById('login-email');
+      var passwordInput = document.getElementById('login-password');
+      var emailError = document.getElementById('email-error');
+      var passwordError = document.getElementById('password-error');
+      var authBanner = document.getElementById('auth-error-banner');
+      var togglePwBtn = document.getElementById('toggle-password-btn');
+      var stateBtns = document.querySelectorAll('[data-login-state]');
+
+      function setError(input, errEl, show) {
+        if (show) {
+          errEl.classList.remove('hidden');
+          input.setAttribute('aria-invalid', 'true');
+          input.classList.remove('border-border');
+          input.classList.add('border-2', 'border-danger');
+        } else {
+          errEl.classList.add('hidden');
+          input.removeAttribute('aria-invalid');
+          input.classList.remove('border-2', 'border-danger');
+          input.classList.add('border-border');
+        }
+      }
+
+      function applyState(state) {
+        stateBtns.forEach(function (btn) {
+          var active = btn.getAttribute('data-login-state') === state;
+          btn.setAttribute('aria-pressed', String(active));
+          if (active) {
+            btn.classList.remove('bg-surface', 'text-muted');
+            btn.classList.add('bg-navy', 'text-on-navy');
+          } else {
+            btn.classList.remove('bg-navy', 'text-on-navy');
+            btn.classList.add('bg-surface', 'text-muted');
+          }
+        });
+
+        authBanner.classList.add('hidden');
+        setError(emailInput, emailError, false);
+        setError(passwordInput, passwordError, false);
+
+        if (state === 'default') {
+          emailInput.value = '';
+          passwordInput.value = '';
+        } else if (state === 'validation') {
+          emailInput.value = 'tariq.rahman';
+          passwordInput.value = '';
+          setError(emailInput, emailError, true);
+          setError(passwordInput, passwordError, true);
+        } else if (state === 'credentials') {
+          emailInput.value = 'tariq.rahman@dhaka-rail.bd';
+          passwordInput.value = '••••••••';
+          authBanner.classList.remove('hidden');
+        }
+      }
+
+      if (togglePwBtn) {
+        togglePwBtn.addEventListener('click', function () {
+          var isPw = passwordInput.type === 'password';
+          passwordInput.type = isPw ? 'text' : 'password';
+          togglePwBtn.textContent = isPw ? 'Hide' : 'Show';
+          togglePwBtn.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var emailVal = emailInput.value.trim();
+          var badEmail = !emailVal || emailVal.indexOf('@') === -1;
+          var badPw = !passwordInput.value;
+          authBanner.classList.add('hidden');
+          setError(emailInput, emailError, badEmail);
+          setError(passwordInput, passwordError, badPw);
+          if (!badEmail && !badPw) {
+            window.location.href = '../p04-seat-selection-desktop/SeatSelectionDesktop.html?auth=1';
+          }
+        });
+      }
+
+      stateBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyState(btn.getAttribute('data-login-state'));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Tickets — Booking RTB-20261210-ABC123</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0B2A4A',
+        'green': '#1E7A5A',
+        'cream': '#F7F4EC',
+        'ink': '#12212E',
+        'muted': '#5B6B77',
+        'border': '#D8DEE4',
+        'amber': '#B45309',
+        'danger': '#B42318',
+        'surface': '#FFFFFF',
+        'on-navy': '#FFFFFF',
+        'on-green': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+      },
+      spacing: {
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'heading': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['2.5rem', { lineHeight: '1.1', fontWeight: '700' }],
+        'display-mobile': ['1.875rem', { lineHeight: '1.2', fontWeight: '700' }],
+        'heading-lg': ['1.75rem', { lineHeight: '1.2', fontWeight: '600' }],
+        'heading-md': ['1.25rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'body': ['1rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.875rem', { lineHeight: '1.45', fontWeight: '400' }],
+        'label': ['0.875rem', { lineHeight: '1.3', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'focus-response': '150ms',
+        'single-reveal': '300ms',
+      },
+      transitionDelay: {
+        'single-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'focus-response': 'ease-out',
+        'single-reveal': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+</head>
+<body class="bg-cream text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Skip link -->
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-sm focus:left-md focus:z-50 bg-navy text-on-navy focus:bg-surface focus:text-navy px-md py-sm rounded-sm focus:ring-2 focus:ring-green focus:ring-offset-2 font-label text-label">
+      Skip to main content
+    </a>
+
+    <!-- Global App Header (Passenger R-01) -->
+    <header class="sticky top-0 z-30 bg-navy text-on-navy rounded-none border-b border-border">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+        <a href="#" class="inline-flex items-center gap-sm text-on-navy rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <svg class="w-6 h-6 shrink-0 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="14" rx="2"></rect>
+            <path d="M5 11h14M9 17l-2 4M15 17l2 4M9 7h.01M15 7h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="heading-md" class="font-heading text-heading-md text-on-navy">Railway Tickets</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-lg">
+          <a href="#search" class="inline-flex items-center min-h-[44px] px-sm text-on-navy opacity-90 hover:opacity-100 font-label text-label rounded-sm transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Search</span>
+          </a>
+          <a href="../p08-my-bookings-desktop/MyBookingsDesktop.html" aria-current="page" class="inline-flex items-center min-h-[44px] px-sm border-b-2 border-green text-on-navy font-label text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">My Bookings</span>
+          </a>
+          <div class="flex items-center gap-sm pl-md border-l border-border">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-navy opacity-90">
+              tariq.rahman@dhaka-rail.bd
+            </span>
+            <a href="#logout" class="inline-flex items-center min-h-[44px] px-md py-sm bg-surface text-navy rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+              <span data-design-text-token="label">Log out</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="flex-1 w-full max-w-[1120px] mx-auto px-lg py-xl flex flex-col gap-lg">
+      <!-- Wayfinding & State Preview Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-sm font-body text-body-sm text-muted">
+          <a href="#" class="text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Home
+          </a>
+          <span aria-hidden="true">›</span>
+          <a href="../p08-my-bookings-desktop/MyBookingsDesktop.html" class="text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            My Bookings
+          </a>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page" class="text-ink font-label text-label tabular-nums">RTB-20261210-ABC123</span>
+        </nav>
+
+        <!-- State Preview Switcher -->
+        <div role="group" aria-label="Preview booking detail state" class="inline-flex flex-wrap items-center gap-1 bg-surface border border-border rounded-sm p-1">
+          <button type="button" data-detail-state="confirmed" aria-pressed="true" class="px-sm py-1 rounded-sm font-label text-label bg-navy text-on-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Confirmed
+          </button>
+          <button type="button" data-detail-state="dialog" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Confirm dialog
+          </button>
+          <button type="button" data-detail-state="cancelled" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            After cancel
+          </button>
+          <button type="button" data-detail-state="repeat" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Repeat cancel
+          </button>
+          <button type="button" data-detail-state="past" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Past departure
+          </button>
+          <button type="button" data-detail-state="not-found" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Not found
+          </button>
+        </div>
+      </div>
+
+      <!-- Status / Conflict Banners -->
+      <div id="banner-cancelled-success" role="status" class="hidden bg-surface border border-green rounded-sm p-md flex items-start gap-md">
+        <svg class="w-5 h-5 shrink-0 mt-0.5 text-green" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.5"></circle>
+          <path d="M7 10l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div>
+          <h2 data-design-text-token="label" class="font-label text-label text-green">Booking cancelled</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink">
+            All 2 seats (11, 13) have been released. No refund applies because no payment was taken.
+          </p>
+        </div>
+      </div>
+
+      <div id="banner-repeat-cancel" role="status" class="hidden bg-surface text-amber border border-border rounded-sm p-md flex items-start gap-md">
+        <svg class="w-5 h-5 shrink-0 mt-0.5 text-amber" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M10 3L2.5 16.5h15L10 3z" stroke-linejoin="round"></path>
+          <path d="M10 8v4M10 14.5h.01" stroke-linecap="round"></path>
+        </svg>
+        <div>
+          <h2 data-design-text-token="label" class="font-label text-label text-amber">Already cancelled</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink">
+            This booking was already cancelled. No further changes were made.
+          </p>
+        </div>
+      </div>
+
+      <div id="banner-past-departure" role="status" class="hidden bg-surface text-amber border border-border rounded-sm p-md flex items-start gap-md">
+        <svg class="w-5 h-5 shrink-0 mt-0.5 text-amber" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M10 3L2.5 16.5h15L10 3z" stroke-linejoin="round"></path>
+          <path d="M10 8v4M10 14.5h.01" stroke-linecap="round"></path>
+        </svg>
+        <div>
+          <h2 data-design-text-token="label" class="font-label text-label text-amber">Cancellation window closed</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink">
+            This train has already departed. Past-departure bookings cannot be cancelled.
+          </p>
+        </div>
+      </div>
+
+      <!-- Main Booking Summary Panel -->
+      <div id="booking-detail-content" class="flex flex-col gap-lg max-w-3xl">
+        <section aria-labelledby="booking-heading" class="bg-surface border border-border rounded-md p-lg flex flex-col gap-lg">
+          <header class="flex flex-wrap items-start justify-between gap-md border-b border-dashed border-border pb-md">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+                Booking reference
+              </span>
+              <h1 id="booking-heading" data-design-text-token="heading-lg" class="font-heading text-heading-lg text-navy tabular-nums">
+                RTB-20261210-ABC123
+              </h1>
+            </div>
+            <span id="booking-status-badge" data-design-text-token="label" class="inline-flex items-center px-md py-1 rounded-sm bg-cream border border-border font-label text-label text-green">
+              Confirmed
+            </span>
+          </header>
+
+          <!-- Empty-state-equivalent view for already cancelled booking -->
+          <div id="already-cancelled-panel" class="hidden bg-cream border border-border rounded-sm p-md flex flex-col gap-1">
+            <p data-design-text-token="label" class="font-label text-label text-danger">
+              This booking was cancelled.
+            </p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+              The seats below have been released. You can search for another train anytime.
+            </p>
+          </div>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+            <div class="flex flex-col gap-1">
+              <dt data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Train</dt>
+              <dd data-design-text-token="body" class="font-body text-body text-ink font-label">
+                T101 · Subarna Express
+              </dd>
+            </div>
+            <div class="flex flex-col gap-1">
+              <dt data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Route</dt>
+              <dd data-design-text-token="body" class="font-body text-body text-ink">
+                Dhaka (DAC) → Chattogram (CHT)
+              </dd>
+            </div>
+            <div class="flex flex-col gap-1">
+              <dt data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Journey date &amp; time</dt>
+              <dd data-design-text-token="body" class="font-body text-body text-ink tabular-nums">
+                2026-12-10 · 07:00 → 12:15
+              </dd>
+              <dd data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+                All times in Asia/Dhaka (UTC+06:00)
+              </dd>
+            </div>
+            <div class="flex flex-col gap-1">
+              <dt data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Class &amp; seats</dt>
+              <dd data-design-text-token="body" class="font-body text-body text-ink tabular-nums">
+                AC · Seats 11, 13 (2 seats)
+              </dd>
+            </div>
+          </dl>
+
+          <div class="border-t border-dashed border-border pt-md flex flex-wrap items-center justify-between gap-md">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label" class="font-label text-label text-ink">Fare (informational)</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+                No payment was taken
+              </span>
+            </div>
+            <span data-design-text-token="heading-md" class="font-heading text-heading-md text-navy tabular-nums">
+              ৳2,500.00
+            </span>
+          </div>
+
+          <!-- Whole-Booking Cancellation Section -->
+          <footer id="cancel-action-row" class="border-t border-border pt-md flex flex-wrap items-center justify-between gap-md">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted max-w-prose">
+              Cancelling releases all seats on this booking. Individual seats cannot be cancelled separately.
+            </p>
+            <!-- COMPONENT: button-destructive -->
+            <button id="open-cancel-dialog-btn" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-danger text-on-navy rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span data-design-text-token="label">Cancel booking</span>
+            </button>
+          </footer>
+        </section>
+
+        <div>
+          <a href="../p08-my-bookings-desktop/MyBookingsDesktop.html" class="inline-flex items-center gap-sm font-label text-label text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            ← Back to My Bookings
+          </a>
+        </div>
+      </div>
+
+      <!-- Neutral Booking Not Found State (ownership masking / 404) -->
+      <section id="booking-not-found-panel" aria-labelledby="not-found-heading" class="hidden bg-surface border border-border rounded-md p-xl flex flex-col items-start gap-md max-w-prose">
+        <h1 id="not-found-heading" data-design-text-token="heading-lg" class="font-heading text-heading-lg text-navy">
+          Booking not found
+        </h1>
+        <p data-design-text-token="body" class="font-body text-body text-muted">
+          We could not find a booking with that reference. Return to My Bookings to view your reservations.
+        </p>
+        <a href="../p08-my-bookings-desktop/MyBookingsDesktop.html" class="inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <span data-design-text-token="label">Back to My Bookings</span>
+        </a>
+      </section>
+    </main>
+
+    <!-- Global App Footer -->
+    <footer class="border-t border-border bg-cream text-muted rounded-none">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          All times in Asia/Dhaka (UTC+06:00)
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          Fares shown in BDT, informational only — no payment is taken.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Confirmation Dialog (Whole-Booking Cancel) -->
+  <div id="cancel-dialog-backdrop" class="hidden fixed inset-0 z-50 bg-ink/50 flex items-center justify-center p-md">
+    <div id="cancel-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-desc" class="w-full max-w-md bg-surface border border-border rounded-md p-lg shadow-md flex flex-col gap-md">
+      <header class="flex items-start justify-between gap-md">
+        <h2 id="dialog-title" data-design-text-token="heading-md" class="font-heading text-heading-md text-navy">
+          Cancel booking RTB-20261210-ABC123?
+        </h2>
+        <button id="close-dialog-x" type="button" aria-label="Close dialog" class="inline-flex items-center justify-center w-[44px] h-[44px] text-navy border border-border rounded-sm hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <svg class="w-5 h-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round"></path>
+          </svg>
+        </button>
+      </header>
+
+      <div id="dialog-desc" class="flex flex-col gap-sm font-body text-body-sm text-ink">
+        <p>
+          All 2 seats (11, 13) on T101 Subarna Express (2026-12-10) will be released.
+        </p>
+        <p class="text-muted">
+          This cancels the whole booking — individual seats cannot be kept. No refund applies because no payment was taken.
+        </p>
+      </div>
+
+      <footer class="pt-sm flex flex-wrap items-center justify-end gap-sm">
+        <!-- COMPONENT: button-secondary -->
+        <button id="keep-booking-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-surface text-navy border border-border rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <span data-design-text-token="label">Keep booking</span>
+        </button>
+
+        <!-- COMPONENT: button-destructive -->
+        <button id="confirm-cancel-btn" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-danger text-on-navy rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <span data-design-text-token="label">Yes, cancel booking</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var stateBtns = document.querySelectorAll('[data-detail-state]');
+      var detailContent = document.getElementById('booking-detail-content');
+      var notFoundPanel = document.getElementById('booking-not-found-panel');
+      var bannerSuccess = document.getElementById('banner-cancelled-success');
+      var bannerRepeat = document.getElementById('banner-repeat-cancel');
+      var bannerPast = document.getElementById('banner-past-departure');
+      var alreadyCancelledPanel = document.getElementById('already-cancelled-panel');
+      var statusBadge = document.getElementById('booking-status-badge');
+      var cancelActionRow = document.getElementById('cancel-action-row');
+      var openCancelBtn = document.getElementById('open-cancel-dialog-btn');
+      var dialogBackdrop = document.getElementById('cancel-dialog-backdrop');
+      var keepBtn = document.getElementById('keep-booking-btn');
+      var closeXBtn = document.getElementById('close-dialog-x');
+      var confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+
+      function setState(state) {
+        stateBtns.forEach(function (btn) {
+          var active = btn.getAttribute('data-detail-state') === state;
+          btn.setAttribute('aria-pressed', String(active));
+          if (active) {
+            btn.classList.remove('bg-surface', 'text-muted');
+            btn.classList.add('bg-navy', 'text-on-navy');
+          } else {
+            btn.classList.remove('bg-navy', 'text-on-navy');
+            btn.classList.add('bg-surface', 'text-muted');
+          }
+        });
+
+        bannerSuccess.classList.add('hidden');
+        bannerRepeat.classList.add('hidden');
+        bannerPast.classList.add('hidden');
+        alreadyCancelledPanel.classList.add('hidden');
+        detailContent.classList.remove('hidden');
+        notFoundPanel.classList.add('hidden');
+        cancelActionRow.classList.remove('hidden');
+        openCancelBtn.disabled = false;
+        dialogBackdrop.classList.add('hidden');
+
+        statusBadge.textContent = 'Confirmed';
+        statusBadge.classList.remove('text-danger');
+        statusBadge.classList.add('text-green');
+
+        if (state === 'dialog') {
+          dialogBackdrop.classList.remove('hidden');
+          keepBtn.focus();
+        } else if (state === 'cancelled') {
+          bannerSuccess.classList.remove('hidden');
+          alreadyCancelledPanel.classList.remove('hidden');
+          cancelActionRow.classList.add('hidden');
+          statusBadge.textContent = 'Cancelled';
+          statusBadge.classList.remove('text-green');
+          statusBadge.classList.add('text-danger');
+        } else if (state === 'repeat') {
+          bannerRepeat.classList.remove('hidden');
+          alreadyCancelledPanel.classList.remove('hidden');
+          cancelActionRow.classList.add('hidden');
+          statusBadge.textContent = 'Cancelled';
+          statusBadge.classList.remove('text-green');
+          statusBadge.classList.add('text-danger');
+        } else if (state === 'past') {
+          bannerPast.classList.remove('hidden');
+          openCancelBtn.disabled = true;
+        } else if (state === 'not-found') {
+          detailContent.classList.add('hidden');
+          notFoundPanel.classList.remove('hidden');
+        }
+      }
+
+      stateBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setState(btn.getAttribute('data-detail-state'));
+        });
+      });
+
+      openCancelBtn.addEventListener('click', function () {
+        setState('dialog');
+      });
+
+      keepBtn.addEventListener('click', function () {
+        setState('confirmed');
+        openCancelBtn.focus();
+      });
+
+      closeXBtn.addEventListener('click', function () {
+        setState('confirmed');
+        openCancelBtn.focus();
+      });
+
+      confirmCancelBtn.addEventListener('click', function () {
+        setState('cancelled');
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !dialogBackdrop.classList.contains('hidden')) {
+          setState('confirmed');
+          openCancelBtn.focus();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

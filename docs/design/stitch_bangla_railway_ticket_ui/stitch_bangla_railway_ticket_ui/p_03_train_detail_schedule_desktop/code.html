@@ -1,0 +1,394 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Railway Tickets — T101 Subarna Express schedule</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0B2A4A',
+        'green': '#1E7A5A',
+        'cream': '#F7F4EC',
+        'ink': '#12212E',
+        'muted': '#5B6B77',
+        'border': '#D8DEE4',
+        'amber': '#B45309',
+        'danger': '#B42318',
+        'surface': '#FFFFFF',
+        'on-navy': '#FFFFFF',
+        'on-green': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '8px',
+      },
+      spacing: {
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'xxl': '48px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'heading': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display': ['2.5rem', { lineHeight: '1.1', fontWeight: '700' }],
+        'display-mobile': ['1.875rem', { lineHeight: '1.2', fontWeight: '700' }],
+        'heading-lg': ['1.75rem', { lineHeight: '1.2', fontWeight: '600' }],
+        'heading-md': ['1.25rem', { lineHeight: '1.3', fontWeight: '600' }],
+        'body': ['1rem', { lineHeight: '1.5', fontWeight: '400' }],
+        'body-sm': ['0.875rem', { lineHeight: '1.45', fontWeight: '400' }],
+        'label': ['0.875rem', { lineHeight: '1.3', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'focus-response': '150ms',
+        'single-reveal': '300ms',
+      },
+      transitionDelay: {
+        'single-reveal': '0ms',
+      },
+      transitionTimingFunction: {
+        'focus-response': 'ease-out',
+        'single-reveal': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+</head>
+<body class="bg-cream text-ink font-body">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Skip link -->
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-sm focus:left-md focus:z-50 bg-navy text-on-navy focus:bg-surface focus:text-navy px-md py-sm rounded-sm focus:ring-2 focus:ring-green focus:ring-offset-2 font-label text-label">
+      Skip to main content
+    </a>
+
+    <!-- Global App Header (Guest R-00) -->
+    <header class="sticky top-0 z-30 bg-navy text-on-navy rounded-none border-b border-border">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex items-center justify-between gap-lg">
+        <a href="#" class="inline-flex items-center gap-sm text-on-navy rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+          <svg class="w-6 h-6 shrink-0 text-on-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <rect x="5" y="3" width="14" height="14" rx="2"></rect>
+            <path d="M5 11h14M9 17l-2 4M15 17l2 4M9 7h.01M15 7h.01" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span data-design-text-token="heading-md" class="font-heading text-heading-md text-on-navy">Railway Tickets</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-lg">
+          <a href="#" aria-current="page" class="inline-flex items-center min-h-[44px] px-sm border-b-2 border-green text-on-navy font-label text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Search</span>
+          </a>
+          <a href="#login" class="inline-flex items-center min-h-[44px] px-sm text-on-navy opacity-90 hover:opacity-100 font-label text-label rounded-sm transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Log in</span>
+          </a>
+          <a href="#register" class="inline-flex items-center min-h-[44px] px-md py-sm bg-surface text-navy rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Register</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="flex-1 w-full max-w-[1120px] mx-auto px-lg py-xl flex flex-col gap-lg">
+      <!-- Wayfinding & State Preview Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-md">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-sm font-body text-body-sm text-muted">
+          <a href="#" class="text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Home
+          </a>
+          <span aria-hidden="true">›</span>
+          <a href="#search" class="text-navy underline underline-offset-4 hover:text-green rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Search
+          </a>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page" class="text-ink font-label text-label tabular-nums">T101 · Subarna Express</span>
+        </nav>
+
+        <!-- Quiet state switcher for v1 demo inspection -->
+        <div role="group" aria-label="Preview train state" class="inline-flex items-center gap-1 bg-surface border border-border rounded-sm p-1">
+          <button type="button" data-state-btn="scheduled" aria-pressed="true" class="px-sm py-1 rounded-sm font-label text-label bg-navy text-on-navy transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Scheduled
+          </button>
+          <button type="button" data-state-btn="past" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Past departure
+          </button>
+          <button type="button" data-state-btn="not-found" aria-pressed="false" class="px-sm py-1 rounded-sm font-label text-label bg-surface text-muted hover:text-navy transition-colors duration-focus-response ease-focus-response focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            Train not found
+          </button>
+        </div>
+      </div>
+
+      <!-- Past-Departure Notice Banner (hidden in default scheduled state) -->
+      <div id="past-departure-banner" role="status" aria-label="Past departure notice" data-component-id="banner-warning" data-component-type="banner" data-component-variant="warning" class="hidden bg-surface text-amber border border-border rounded-sm p-md flex items-start gap-md">
+        <svg class="w-5 h-5 shrink-0 mt-0.5 text-amber" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M10 3L2.5 16.5h15L10 3z" stroke-linejoin="round"></path>
+          <path d="M10 8v4M10 14.5h.01" stroke-linecap="round"></path>
+        </svg>
+        <div>
+          <h2 data-design-text-token="label" class="font-label text-label text-amber">This departure has passed</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-ink">
+            Schedules are shown for reference. Seats can no longer be booked for this departure date — choose a future date to continue.
+          </p>
+        </div>
+      </div>
+
+      <!-- Scheduled / Past Train Detail View -->
+      <div id="train-detail-content" class="flex flex-col gap-lg">
+        <!-- Journey Summary Panel -->
+        <section aria-labelledby="train-summary-heading" class="bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-start justify-between gap-md border-b border-dashed border-border pb-md">
+            <div class="flex flex-col gap-1">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted tabular-nums">
+                Train T101 · Intercity Express · 2026-12-10
+              </p>
+              <h1 id="train-summary-heading" data-design-text-token="heading-lg" class="font-heading text-heading-lg text-navy">
+                Subarna Express: Dhaka (DAC) to Chattogram (CHT)
+              </h1>
+            </div>
+
+            <!-- COMPONENT: button-primary -->
+            <button id="continue-seats-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              <span data-design-text-token="label">Continue to seat selection</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-md">
+            <div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Departs Dhaka (DAC)</p>
+              <p data-design-text-token="heading-md" class="font-heading text-heading-md text-ink tabular-nums">
+                <time datetime="2026-12-10T07:00:00+06:00">07:00</time>
+              </p>
+            </div>
+            <div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Arrives Chattogram (CHT)</p>
+              <p data-design-text-token="heading-md" class="font-heading text-heading-md text-ink tabular-nums">
+                <time datetime="2026-12-10T12:15:00+06:00">12:15</time>
+              </p>
+            </div>
+            <div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Total duration</p>
+              <p data-design-text-token="heading-md" class="font-heading text-heading-md text-ink tabular-nums">5h 15m</p>
+            </div>
+            <div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Fare (informational)</p>
+              <p data-design-text-token="body" class="font-body text-body text-ink tabular-nums">
+                AC ৳1,250.00 · NON_AC ৳800.00
+              </p>
+            </div>
+          </div>
+
+          <div class="border-t border-border pt-sm flex flex-wrap items-center justify-between gap-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+              All times in Asia/Dhaka (UTC+06:00)
+            </span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+              Fares shown in BDT, informational only — no payment is taken
+            </span>
+          </div>
+        </section>
+
+        <!-- Ordered Stops Timetable -->
+        <section aria-labelledby="stops-heading" class="bg-surface border border-border rounded-md p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-baseline justify-between gap-sm border-b border-border pb-md">
+            <div>
+              <h2 id="stops-heading" data-design-text-token="heading-md" class="font-heading text-heading-md text-navy">
+                Ordered stops timetable
+              </h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+                Five scheduled stations in chronological order
+              </p>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+              All times in Asia/Dhaka (UTC+06:00)
+            </span>
+          </div>
+
+          <!-- Timetable Header Row -->
+          <div class="hidden sm:grid sm:grid-cols-12 gap-md px-md py-sm border-b border-border text-muted font-label text-label">
+            <div class="sm:col-span-1">Stop</div>
+            <div class="sm:col-span-5">Station</div>
+            <div class="sm:col-span-2">Arrives</div>
+            <div class="sm:col-span-2">Departs</div>
+            <div class="sm:col-span-2">Day</div>
+          </div>
+
+          <!-- Ordered List of Stops -->
+          <ol class="divide-y divide-border">
+            <li class="grid grid-cols-1 sm:grid-cols-12 gap-md items-center px-md py-md">
+              <div class="sm:col-span-1 flex items-center gap-sm">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-navy text-on-navy font-label text-label tabular-nums">1</span>
+              </div>
+              <div class="sm:col-span-5 flex flex-col">
+                <span data-design-text-token="label" class="font-label text-label text-navy">Dhaka (Kamalapur)</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Station code: DAC · Origin</span>
+              </div>
+              <div class="sm:col-span-2 font-body text-body text-muted tabular-nums">—</div>
+              <div class="sm:col-span-2 font-label text-label text-ink tabular-nums">
+                <time datetime="2026-12-10T07:00:00+06:00">07:00</time>
+              </div>
+              <div class="sm:col-span-2 font-body text-body-sm text-muted">Day 1</div>
+            </li>
+
+            <li class="grid grid-cols-1 sm:grid-cols-12 gap-md items-center px-md py-md">
+              <div class="sm:col-span-1 flex items-center gap-sm">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-cream border border-border text-navy font-label text-label tabular-nums">2</span>
+              </div>
+              <div class="sm:col-span-5 flex flex-col">
+                <span data-design-text-token="label" class="font-label text-label text-ink">Biman Bandar</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Station code: BMB</span>
+              </div>
+              <div class="sm:col-span-2 font-body text-body text-ink tabular-nums">
+                <time datetime="2026-12-10T07:22:00+06:00">07:22</time>
+              </div>
+              <div class="sm:col-span-2 font-body text-body text-ink tabular-nums">
+                <time datetime="2026-12-10T07:25:00+06:00">07:25</time>
+              </div>
+              <div class="sm:col-span-2 font-body text-body-sm text-muted">Day 1</div>
+            </li>
+
+            <li class="grid grid-cols-1 sm:grid-cols-12 gap-md items-center px-md py-md">
+              <div class="sm:col-span-1 flex items-center gap-sm">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-cream border border-border text-navy font-label text-label tabular-nums">3</span>
+              </div>
+              <div class="sm:col-span-5 flex flex-col">
+                <span data-design-text-token="label" class="font-label text-label text-ink">Bhairab Bazar</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Station code: BHB</span>
+              </div>
+              <div class="sm:col-span-2 font-body text-body text-ink tabular-nums">
+                <time datetime="2026-12-10T08:30:00+06:00">08:30</time>
+              </div>
+              <div class="sm:col-span-2 font-body text-body text-ink tabular-nums">
+                <time datetime="2026-12-10T08:33:00+06:00">08:33</time>
+              </div>
+              <div class="sm:col-span-2 font-body text-body-sm text-muted">Day 1</div>
+            </li>
+
+            <li class="grid grid-cols-1 sm:grid-cols-12 gap-md items-center px-md py-md">
+              <div class="sm:col-span-1 flex items-center gap-sm">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-cream border border-border text-navy font-label text-label tabular-nums">4</span>
+              </div>
+              <div class="sm:col-span-5 flex flex-col">
+                <span data-design-text-token="label" class="font-label text-label text-ink">Cumilla</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Station code: COM</span>
+              </div>
+              <div class="sm:col-span-2 font-body text-body text-ink tabular-nums">
+                <time datetime="2026-12-10T09:45:00+06:00">09:45</time>
+              </div>
+              <div class="sm:col-span-2 font-body text-body text-ink tabular-nums">
+                <time datetime="2026-12-10T09:48:00+06:00">09:48</time>
+              </div>
+              <div class="sm:col-span-2 font-body text-body-sm text-muted">Day 1</div>
+            </li>
+
+            <li class="grid grid-cols-1 sm:grid-cols-12 gap-md items-center px-md py-md">
+              <div class="sm:col-span-1 flex items-center gap-sm">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-green text-on-green font-label text-label tabular-nums">5</span>
+              </div>
+              <div class="sm:col-span-5 flex flex-col">
+                <span data-design-text-token="label" class="font-label text-label text-navy">Chattogram</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Station code: CHT · Destination</span>
+              </div>
+              <div class="sm:col-span-2 font-label text-label text-ink tabular-nums">
+                <time datetime="2026-12-10T12:15:00+06:00">12:15</time>
+              </div>
+              <div class="sm:col-span-2 font-body text-body text-muted tabular-nums">—</div>
+              <div class="sm:col-span-2 font-body text-body-sm text-muted">Day 1</div>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <!-- Neutral Train Not Found State (hidden by default) -->
+      <section id="train-not-found-panel" aria-labelledby="not-found-heading" class="hidden bg-surface border border-border rounded-md p-xl flex flex-col items-start gap-md max-w-prose">
+        <h1 id="not-found-heading" data-design-text-token="heading-lg" class="font-heading text-heading-lg text-navy">
+          Train not found
+        </h1>
+        <p data-design-text-token="body" class="font-body text-body text-muted text-pretty">
+          We could not find a scheduled train matching that number. Check the train number or return to search to see available departures.
+        </p>
+        <div class="flex flex-wrap items-center gap-md">
+          <a href="#" class="inline-flex items-center justify-center min-h-[44px] px-[20px] py-[12px] bg-green text-on-green rounded-sm font-label text-label transition-colors duration-focus-response ease-focus-response hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2">
+            <span data-design-text-token="label">Find trains</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Global App Footer -->
+    <footer class="border-t border-border bg-cream text-muted rounded-none">
+      <div class="max-w-[1120px] mx-auto px-lg py-md flex flex-wrap items-center justify-between gap-md">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          All times in Asia/Dhaka (UTC+06:00)
+        </p>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">
+          Fares shown in BDT, informational only — no payment is taken.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var buttons = document.querySelectorAll('[data-state-btn]');
+      var pastBanner = document.getElementById('past-departure-banner');
+      var detailContent = document.getElementById('train-detail-content');
+      var notFoundPanel = document.getElementById('train-not-found-panel');
+      var continueBtn = document.getElementById('continue-seats-btn');
+
+      function setState(state) {
+        buttons.forEach(function (btn) {
+          var isActive = btn.getAttribute('data-state-btn') === state;
+          btn.setAttribute('aria-pressed', String(isActive));
+          if (isActive) {
+            btn.classList.remove('bg-surface', 'text-muted');
+            btn.classList.add('bg-navy', 'text-on-navy');
+          } else {
+            btn.classList.remove('bg-navy', 'text-on-navy');
+            btn.classList.add('bg-surface', 'text-muted');
+          }
+        });
+
+        if (state === 'scheduled') {
+          pastBanner.classList.add('hidden');
+          detailContent.classList.remove('hidden');
+          notFoundPanel.classList.add('hidden');
+          continueBtn.disabled = false;
+        } else if (state === 'past') {
+          pastBanner.classList.remove('hidden');
+          detailContent.classList.remove('hidden');
+          notFoundPanel.classList.add('hidden');
+          continueBtn.disabled = true;
+        } else if (state === 'not-found') {
+          pastBanner.classList.add('hidden');
+          detailContent.classList.add('hidden');
+          notFoundPanel.classList.remove('hidden');
+        }
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setState(btn.getAttribute('data-state-btn'));
+        });
+      });
+
+      if (continueBtn) {
+        continueBtn.addEventListener('click', function () {
+          if (!continueBtn.disabled) {
+            window.location.href = '../p04-seat-selection-desktop/SeatSelectionDesktop.html';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
