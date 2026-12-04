@@ -361,3 +361,50 @@ Security is not a v1 "later" item. Every change must satisfy these:
   trade-offs, propose options, and get explicit approval first.
 - Keep changes focused and reviewable. Each change should be explainable in
   one paragraph referencing its doc.
+
+---
+
+## Incremental Development Rules
+
+I am a beginner learning full-stack development. Code must
+remain understandable and reviewable.
+
+Follow these rules strictly:
+
+1. Work on ONE small operation at a time.
+2. Never implement multiple operations in one response.
+3. Before each operation:
+   - Explain what will be done and why.
+   - Identify the files that will be created or modified.
+   - Show a short implementation plan.
+4. Wait for my explicit approval before making changes.
+5. After implementation:
+   - List changed files.
+   - Explain important code and decisions in simple language.
+   - Explain any new concepts or unfamiliar syntax.
+   - Run relevant checks.
+   - Report verification results.
+6. Stop and wait for my review before starting another operation.
+7. Never automatically continue to the next operation.
+8. Do not generate large bundles of code or unnecessary abstractions.
+9. Prefer simple, readable, maintainable solutions over clever code.
+10. Do not skip steps, even if they seem straightforward.
+
+## Learning Rules
+
+- Explain concepts before using unfamiliar patterns.
+- Avoid unnecessary one-liners and overly compressed code.
+- Do not introduce unfamiliar libraries without explaining their purpose.
+- Follow the existing project architecture.
+- Do not modify unrelated files.
+- If requirements are unclear, ask before proceeding.
+
+## Approval Protocol
+
+Use this cycle:
+
+PLAN → WAIT FOR APPROVAL → IMPLEMENT ONE OPERATION
+→ EXPLAIN → VERIFY → WAIT FOR NEXT APPROVAL
+
+My approval applies only to the current operation.
+Never interpret it as permission to complete the entire feature.

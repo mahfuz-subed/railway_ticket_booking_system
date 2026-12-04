@@ -1,7 +1,7 @@
 import { MongoClient } from "mongodb";
 import "dotenv/config";
 
-const client = new MongoClient(
+export const client = new MongoClient(
   `mongodb://${process.env.DB_USER}:${process.env.DB_PASS}@ac-iuugcco-shard-00-00.tatme2e.mongodb.net:27017,ac-iuugcco-shard-00-01.tatme2e.mongodb.net:27017,ac-iuugcco-shard-00-02.tatme2e.mongodb.net:27017/?ssl=true&replicaSet=atlas-12qrzu-shard-0&authSource=admin`,
 );
 

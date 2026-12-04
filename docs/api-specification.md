@@ -1,8 +1,9 @@
 # REST API Specification — Railway Ticket Booking System
 
-> **Status: FINAL — approved 2026-12-01. No endpoint implementation.**
+> **Status: FINAL — approved 2026-12-01. Auth section revised 2026-12-04.**
 > Derived from `PRD.md` v1.1 (FINAL), `architecture.md` v1.0 (FINAL),
-> `database-design.md` v1.0 (FINAL) and accepted ADR-003/004/005/006/007/008.
+> `database-design.md` v1.0 (FINAL), ADR-009 and accepted
+> ADR-004/005/006/007/008. ADR-003 is superseded by ADR-009.
 > The machine-readable v1 contract is `openapi.yaml` in this directory; both
 > documents were cross-checked endpoint-by-endpoint on 2026-12-01 and agree.
 > Payment verification is documented only as a **FUTURE — NOT IN v1**
@@ -19,9 +20,10 @@ replaces Zod)
 
 | Module | ID | Method + URL | Auth | Requirement |
 | --- | --- | --- | --- | --- |
-| Auth | API-A01 | `POST /api/auth/register` | Public | FR-01 |
-| Auth | API-A02 | `POST /api/auth/login` | Public | FR-02 |
-| Auth | API-A03 | `POST /api/auth/logout` | Passenger | FR-03 |
+| Auth | API-A01 | `POST /api/auth/sign-up/email` | Public | FR-01 |
+| Auth | API-A02 | `POST /api/auth/sign-in/email` | Public | FR-02 |
+| Auth | API-A03 | `POST /api/auth/sign-out` | Authenticated | FR-03 |
+| Auth | API-A04 | `GET /api/auth/get-session` | Session lookup | FR-02, FR-20 |
 | Train | API-T01 | `GET /api/trains?origin=&destination=&date=` | Public (Guest) | FR-04, FR-05, FR-17 |
 | Train | API-T02 | `GET /api/trains/{trainNumber}` | Public (Guest) | FR-06 |
 | Seat | API-S01 | `GET /api/trains/{trainNumber}/availability?date=&class=` | Public (Guest) | FR-07 |
@@ -48,7 +50,7 @@ password reset, and email verification.
   with `403 CSRF_REJECTED` (ADR-003, SEC-03).
 - JSON request bodies are limited to 16 KB (SEC-05).
 - Rate limits use the already-approved in-memory `express-rate-limit`: 5
-  attempts/15 min/IP on register and login; 10 requests/hour/user+IP on booking
+  attempts/15 min/IP on sign-up and sign-in; 10 requests/hour/user+IP on booking
   creation; 100 requests/15 min/IP globally. Exceeded limits return
   `429 RATE_LIMITED` (SEC-05/07). These are local-demo values, not SLAs.
 
@@ -69,6 +71,10 @@ Every successful response uses:
 - `meta.requestId` is server-generated for correlation; `meta.timezone` is
   always `"Asia/Dhaka"` for endpoints returning schedule/date data.
 - List endpoints include `meta.count`. There is no pagination in v1.
+- **Exception:** endpoints under `/api/auth/*` are owned by Better Auth and
+  return the library's own payloads. The client uses the Better Auth client
+  helper; it must not hand-parse or trust undocumented fields. Domain endpoints
+  keep the envelope above (ADR-009).
 
 ### 2.3 Error format
 Every error response uses:
@@ -91,6 +97,8 @@ Every error response uses:
 - Approved 2026-12-02: `express-validator` failures are normalized into this
   envelope by a shared middleware; raw validator errors are never returned
   (ADR-005 revised).
+- Auth errors from Better Auth are mapped to user-facing messages by the client
+  auth adapter; this envelope applies to our domain endpoints (ADR-009).
 - **Never** return stack traces, MongoDB errors, provider errors or user data
   in `message` (NFR-09, AC-13).
 
@@ -99,10 +107,7 @@ Every error response uses:
 | HTTP | `error.code` | When |
 | --- | --- | --- |
 | 400 | `MALFORMED_JSON` | Body is not valid JSON. |
-| 401 | `AUTH_REQUIRED` | No cookie on a protected endpoint. |
-| 401 | `AUTH_INVALID` | Malformed/bad-signature token. |
-| 401 | `AUTH_EXPIRED` | Token past expiry → client redirects to login (FR-20). |
-| 401 | `AUTH_REVOKED` | `tokenVersion` mismatch after logout. |
+| 401 | `AUTH_REQUIRED` | No valid Better Auth session on a protected endpoint; covers missing, invalid and expired sessions. The client redirects to login with the draft preserved (FR-20/AC-24). |
 | 403 | `CSRF_REJECTED` | Origin/Referer check failed. |
 | 404 | `NOT_FOUND` | Unknown resource **or** a booking owned by someone else. |
 | 409 | `EMAIL_TAKEN` | Registration email already exists. |
@@ -137,59 +142,48 @@ Every error response uses:
   them internally (AS-01).
 
 ### 2.7 Cookie
-`Set-Cookie` on successful register/login:
+`Set-Cookie` on successful Better Auth sign-up/sign-in is owned by Better Auth.
+The cookie is httpOnly; the exact name, flags and lifetime are
+configuration-owned and recorded during implementation (ADR-009). No Bearer
+token is accepted.
 
-```
-rtb_session=<signed JWT>; HttpOnly; SameSite=Lax; Path=/api; Max-Age=3600; Secure   # Secure in production only
-```
-
-Logout clears the cookie **and** increments `users.tokenVersion` (ADR-003).
+Sign-out invalidates the Better Auth session server-side; no `tokenVersion`
+field is used (ADR-009).
 
 ---
 
-## 3. Auth module
+## 3. Auth module (Better Auth)
 
-### API-A01 — Register
-- **Method / URL:** `POST /api/auth/register`
-- **Purpose:** create a passenger account (FR-01).
-- **Auth:** public. Origin check applies.
-- **Request body:**
-  `{"email":"passenger@example.com","password":"atLeast8Chars"}`
-- **Validation:** `email` valid format, ≤254 chars, trimmed/lowercased;
-  `password` ≥8 chars (BR-06, AC-19); unknown fields ignored.
-- **Behaviour:** hash with scrypt (ADR-003); DB enforces case-insensitive
-  uniqueness (DD-11). Sets session cookie on success.
-- **Response `201`:**
-  `data: { "email": "passenger@example.com", "createdAt": "2026-12-01T06:00:00.000Z" }`
-- **Errors:** `400 MALFORMED_JSON`, `403 CSRF_REJECTED`, `409 EMAIL_TAKEN`,
-  `422 VALIDATION_FAILED`, `429 RATE_LIMITED`, `500 INTERNAL_ERROR`.
-- **Trace:** AC-01, AC-02, AC-19.
+Better Auth owns the entire `/api/auth/*` surface. These routes are provided by
+the library handler; we do not re-implement registration, login, logout or
+session storage ourselves. Exact request and response payloads are defined by
+Better Auth and must be verified at implementation; only the guarantees below
+are part of this contract.
 
-### API-A02 — Login
-- **Method / URL:** `POST /api/auth/login`
-- **Purpose:** authenticate and issue JWT cookie (FR-02).
-- **Auth:** public. Origin check applies.
-- **Request body:** `{"email":"...","password":"..."}`
-- **Validation:** required fields; no password-length check here (a valid short
-  password simply fails authentication).
-- **Response `200`:**
-  `data: { "email": "...", "expiresAt": "2026-12-01T07:00:00.000Z" }` plus
-  `Set-Cookie`.
-- **Errors:** `400`, `401 AUTH_INVALID` (generic "Invalid credentials"), `403`,
-  `422`, `429 RATE_LIMITED`, `500`. Do not reveal whether an email is registered.
-- **Trace:** AC-03.
+| ID | Method / URL | Purpose | Auth |
+| --- | --- | --- | --- |
+| API-A01 | `POST /api/auth/sign-up/email` | Create an account with email + password. New accounts always have `role: "passenger"`. | Public |
+| API-A02 | `POST /api/auth/sign-in/email` | Authenticate and establish the session cookie. | Public |
+| API-A03 | `POST /api/auth/sign-out` | End the session server-side and clear the cookie. | Authenticated |
+| API-A04 | `GET /api/auth/get-session` | Read the current session (used for auth state and role). | Session lookup |
 
-### API-A03 — Logout
-- **Method / URL:** `POST /api/auth/logout`
-- **Purpose:** invalidate token server-side (FR-03).
-- **Auth:** Passenger; cookie required.
-- **Request body:** none.
-- **Behaviour:** increment `users.tokenVersion`, clear cookie. The old token is
-  rejected even if the browser still holds it (AC-03).
-- **Response `204`** with no body.
-- **Errors:** `401 AUTH_REQUIRED`, `401 AUTH_INVALID`, `401 AUTH_EXPIRED`,
-  `401 AUTH_REVOKED`, `403 CSRF_REJECTED`, `500`.
-- **Trace:** AC-03, ADR-003.
+Contract rules:
+
+- Email is unique with case-insensitive collation (DD-11); password policy ≥ 8
+  characters is enforced in Better Auth configuration (BR-06, AC-19).
+- Login failures use one generic message; the API does not reveal whether an
+  email is registered (accepted risk SEC-01).
+- `role` is stored on the user record, derived from the server session, and
+  never accepted from the client (ADR-009). New accounts are passengers;
+  operator/admin assignments are a future admin operation.
+- Session cookies are httpOnly; no Bearer token is accepted. Exact cookie name,
+  flags and lifetime are set by Better Auth configuration and recorded during
+  implementation.
+- Origin checks, the 16 KB body limit and the rate limits from §2 still apply.
+- Errors for these routes come from Better Auth; the client maps them into the
+  user-facing messages in `docs/ui-ux-plan.md`. The `{ error }` envelope in §2.3
+  applies to our domain endpoints, not to library-owned auth routes.
+- **Trace:** FR-01/02/03/20, BR-06/13, AC-01/02/03/19/24, ADR-009.
 
 ---
 
@@ -478,7 +472,7 @@ All six decisions below were accepted by the owner and are encoded in
 | AS-03 | Foreign/unknown booking references return `404`, not `403`. | Avoids revealing that another passenger's booking exists (BR-07, DD-12). | `403` is more explicit but leaks existence. |
 | AS-04 | Trains identified publicly by `trainNumber`, not ObjectId. | ObjectIds are internal; DD-07 makes `number` unique. | `/trains/{id}` — exposes internals. |
 | AS-05 | Seat number format is 1–3 digits (confirmed 2026-12-01). | Numbered list (AMB-02); no coaches (DD-01). | Any non-empty string; weaker validation. |
-| AS-06 | Cookie name `rtb_session`, `Max-Age=3600`. | ADR-003 approved bounded lifetime; name not previously fixed. | Different name/lifetime — update ADR-003. |
+| AS-06 | Better Auth session cookie name, flags and lifetime are configuration-owned and verified at implementation. | ADR-009 supersedes ADR-003; no fixed `rtb_session` value remains. | Changing them later requires a documented update. |
 
 ---
 

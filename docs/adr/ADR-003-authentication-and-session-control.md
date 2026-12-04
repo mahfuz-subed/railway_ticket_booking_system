@@ -1,6 +1,6 @@
 # ADR-003 — JWT cookie, revocation, CSRF and password hashing
 
-**Status:** Accepted (2026-11-30)
+**Status:** Superseded by ADR-009 (2026-12-04). Kept for decision history; not the active auth design.
 **Date:** 2026-11-30
 **Traces:** PRD FR-01/02/03/20, BR-14/BR-20, D-04, NFR-02, UD-01, UD-11, `AGENTS.md` §5
 

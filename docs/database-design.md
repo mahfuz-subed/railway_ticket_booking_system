@@ -3,6 +3,9 @@
 > **Status: FINAL — approved 2026-11-30. No application code.**
 > **Revision 2026-12-01:** ADR-005 revised — native MongoDB driver +
 > `express-validator`; Mongoose/Zod and ODM schema validation removed.
+> **Revision 2026-12-04:** ADR-009 supersedes ADR-003 — Better Auth owns the
+> auth collections and the `user.role` field. The old `tokenVersion` /
+> `passwordHash` domain fields are removed from this design.
 > Derived from `PRD.md` v1.1, `architecture.md` v1.0 (FINAL) and accepted
 > ADR-003/004/005/006/007/008. Collections marked **FUTURE — NOT IN v1** are
 > design placeholders only; they require a PRD amendment and a new ADR before
@@ -19,7 +22,8 @@
 
 | Collection | Phase | Basis |
 | --- | --- | --- |
-| `users` | **v1** | FR-01/02/03, ADR-003 |
+| `user` | **v1 — Better Auth managed** | FR-01/02/03, ADR-009; default `role: "passenger"` |
+| `session`, `account`, `verification` | **v1 — Better Auth managed** | ADR-009; auth sessions and credentials, not domain data |
 | `stations` | **v1** | A-05 (seeded stations), FR-04/05/06 |
 | `trains` | **v1** | FR-04/05/06, ADR-006 (embedded stops + local times) |
 | `seats` | **v1** | FR-07/08, AMB-02 (numbered list) |
@@ -28,9 +32,11 @@
 | `routes`, `schedules`, `coaches` | **FUTURE — NOT IN v1** | No admin role (C-01); DD-01/DD-02 confirmed as embedded/absent in v1 |
 | `payments` | **FUTURE — NOT IN v1** | BR-11, C-02; Phase 3 only |
 
-There is no `sessions` or token-denylist collection: revocation is the
-`tokenVersion` field on `users` (ADR-003). There is no server-side booking-draft
-collection: selection continuity is client-side state (architecture §4).
+Better Auth manages `session`, `account` and `verification`; there is no custom
+token-denylist collection and no `tokenVersion` field (ADR-009). Exact collection
+names and indexes are owned by the Better Auth adapter and must be verified at
+implementation. There is no server-side booking-draft collection: selection
+continuity is client-side state (architecture §4).
 
 ---
 
@@ -60,7 +66,7 @@ collection: selection continuity is client-side state (architecture §4).
 
 ```mermaid
 erDiagram
-    USERS ||--o{ BOOKINGS : places
+    USER ||--o{ BOOKINGS : places
     TRAINS ||--o{ BOOKINGS : used_by
     TRAINS ||--o{ SEATS : has
     TRAINS ||--o{ SEAT_RESERVATIONS : reserved_on
@@ -69,11 +75,10 @@ erDiagram
     STATIONS ||--o{ TRAINS : served_by_embedded_stops
     BOOKINGS ||--o| PAYMENTS_FUTURE : may_be_paid_by
 
-    USERS {
+    USER {
         ObjectId _id PK
         string email UK
-        string passwordHash
-        int tokenVersion
+        string role
         Date createdAt
     }
     STATIONS {
@@ -135,25 +140,31 @@ erDiagram
 
 ## 4. v1 collections
 
-### 4.1 `users`
+### 4.1 `user` (Better Auth managed)
+
+Better Auth owns this collection and the `session`, `account` and `verification`
+collections. The fields below are the ones our domain relies on; the adapter may
+add fields. Exact shape is verified during implementation (Operation 6).
 
 | Field | Type | Required | Validation / notes |
 | --- | --- | --- | --- |
 | `_id` | ObjectId | Yes | Internal only; never serialized in API responses. |
-| `email` | string | Yes | Unique, stored lowercase and trimmed; RFC-like format; max 254 chars; case-insensitive uniqueness confirmed (DD-11). |
-| `passwordHash` | string | Yes | Encoded scrypt parameters + salt + hash (ADR-003). Never returned or logged. |
-| `tokenVersion` | int32 | Yes | Default `0`; `>= 0`; incremented on logout (ADR-003). |
+| `email` | string | Yes | Unique, stored lowercase and trimmed; case-insensitive uniqueness confirmed (DD-11). |
+| `role` | enum string | Yes | `"passenger"` (default), `"operator"`, `"admin"` (ADR-009). Derived from the server session; never trusted from the client. |
 | `createdAt` | Date (UTC) | Yes | Audit only. |
 | `updatedAt` | Date (UTC) | Yes | Audit only. |
 
+Credentials and password hashes live in the Better Auth `account` collection,
+not on `user`. There is no `passwordHash` or `tokenVersion` field in our domain
+model (ADR-009 supersedes ADR-003).
+
 **Relationships:** one user → many bookings via `bookings.ownerId`.
 **Indexes:** `{ email: 1 }` **unique** with case-insensitive collation (DD-11 confirmed);
-`{ _id: 1 }` implicit.
-**Validation:** email uniqueness at DB level (AC-02) and boundary
-(`express-validator`); password policy ≥ 8 chars enforced before hashing
-(BR-06/AC-19).
-**Queries:** login lookup by `email`; auth middleware lookup by `_id` plus
-`tokenVersion` claim comparison; logout increments `tokenVersion`.
+`{ _id: 1 }` implicit. Adapter-owned indexes apply to the auth collections.
+**Validation:** email uniqueness at DB level (AC-02); password policy ≥ 8 chars
+enforced by Better Auth configuration (BR-06/AC-19).
+**Queries:** session/role lookup by the Better Auth session token; bookings are
+filtered by owner id from that server session (BR-07).
 
 ---
 
@@ -236,7 +247,7 @@ from `seat_reservations` (§6).
 | --- | --- | --- | --- |
 | `_id` | ObjectId | Yes | Internal; never exposed as the customer reference. |
 | `reference` | string | Yes | Unique; `^RTB-\d{8}-[A-Z2-9]{6}$` (ADR-007). |
-| `ownerId` | ObjectId (ref `users`) | Yes | Ownership enforced server-side (BR-07). |
+| `ownerId` | ObjectId (ref `user`) | Yes | Owner comes from the server session (ADR-009); ownership enforced server-side (BR-07). |
 | `trainId` | ObjectId (ref `trains`) | Yes | Server-derived from validated input. |
 | `journeyDate` | string | Yes | `YYYY-MM-DD` calendar date in Asia/Dhaka; future at creation (BR-04). |
 | `class` | enum("AC","NON_AC") | Yes | Must match all booked seats. |
@@ -246,7 +257,7 @@ from `seat_reservations` (§6).
 | `createdAt`, `updatedAt` | Date (UTC) | Yes | Audit. |
 | `cancelledAt` | Date (UTC) | No | Set when cancellation succeeds (BR-08). |
 
-**Relationships:** owner → `users`; train → `trains`; seats → `seats`;
+**Relationships:** owner → `user`; train → `trains`; seats → `seats`;
 one booking → many `seat_reservations`; future → payments.
 **Indexes:**
 - `{ reference: 1 }` **unique** (ADR-007). Booking lookup by reference remains passenger-only (BR-13, DD-12 confirmed).
@@ -432,7 +443,7 @@ No field, index, endpoint or status for payments is created in v1.
 
 | Pattern | Collection / index | Notes |
 | --- | --- | --- |
-| Login / auth | `users` unique `email`; `_id` | Compare JWT `tokenVersion` to stored value. |
+| Login / auth | Better Auth `user.unique.email`, `session`, `account` | Role and owner id come from the server session; no `tokenVersion` comparison. |
 | Search trains by origin/destination/date | `trains` multikey `stops.stationCode` | Date does not constrain the train in v1 (DD-03); order check in service/aggregation. |
 | Train detail with schedule | `trains` by `_id` | Return `stops` sorted by `order`. |
 | Availability for train/date/class | `seats` by `(trainId, class)` + `seat_reservations` by `(trainId, journeyDate, class)` | Derived, not cached. |

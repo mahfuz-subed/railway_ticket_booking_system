@@ -3,6 +3,9 @@
 > **Status: FINAL — approved 2026-11-30, amended 2026-11-30 (v1.1).**
 > **Revision 2026-12-01:** UD-08 reflects the ADR-005 revision (native MongoDB
 > driver + `express-validator`); no product requirement changed.
+> **Revision 2026-12-04:** ADR-009 adds the `operator` and `admin` role values to
+> the role model. New accounts remain passengers; signup/signin behaviour and
+> permissions for the new roles are handled in later operations.
 > This document is governed by `../AGENTS.md`; where they conflict, `AGENTS.md` wins
 > until formally amended. The timezone conflict flagged in earlier drafts was
 > resolved by amending `AGENTS.md` §3.6 (see §9, D-08). Version 1.1 incorporates
@@ -45,10 +48,15 @@ time, then manage their own bookings without contacting anyone.
 | ID | Role | Description | Permissions |
 | --- | --- | --- | --- |
 | R-00 | Guest (unauthenticated visitor) | A person exploring travel options. | Search trains, view train details, schedules, fares, and seat availability. **No** booking or personal-booking access. |
-| R-01 | Passenger (registered) | The only authenticated user role in v1. A person booking travel for themselves. | Everything a Guest can do, plus: create bookings, view and cancel **their own** bookings. |
+| R-01 | Passenger (registered) | The default authenticated role. A person booking travel for themselves. | Everything a Guest can do, plus: create bookings, view and cancel **their own** bookings. |
 | R-02 | Developer / seeder (non-interactive) | Not a UI role. Maintains static seed data and runs the app. | Creates train/route/seat inventory via a seed script; no API endpoints exposed for this role. |
+| R-03 | Operator (reserved) | Staff role in the role model (ADR-009). Not created at signup. | Permissions to be specified before implementation. No UI or API in the signup/signin feature. |
+| R-04 | Administrator (reserved) | Staff role in the role model (ADR-009). Not created at signup; intended for a future dashboard that changes roles. | Permissions and promotion workflow to be specified before implementation. No UI or API in the signup/signin feature. |
 
-**Note:** There is no administrator or station-staff role in v1. The guest/passenger boundary is defined by BR-13.
+**Note:** New accounts are always `passenger` (ADR-009). `operator` and `admin`
+exist only as role values for future work; their screens, endpoints and
+permissions are not part of FR-01/FR-02 and are not granted at signup. The
+guest/passenger boundary is still defined by BR-13.
 
 ---
 
@@ -135,7 +143,7 @@ implied and no hard numerical guarantees are made.
 ### 6.1 Constraints
 | ID | Constraint |
 | --- | --- |
-| C-01 | v1 authenticated users are passengers only; no admin or staff role and no inventory-management UI. Guests have read-only access. |
+| C-01 | New accounts are passengers only. `operator` and `admin` are role values in the model (ADR-009), but their screens and APIs are not part of this feature; inventory-management UI remains out of scope. Guests have read-only access. |
 | C-02 | No payments, refunds, or financial records. |
 | C-03 | Inventory comes from a developer-maintained seed script. |
 | C-04 | Local demo scale: a few dozen seeded trains, low concurrency, no deployment SLA or numeric performance commitment. |

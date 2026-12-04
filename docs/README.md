@@ -22,8 +22,8 @@ do not generate them all at once or fill them with placeholders.
 | `user-flows.md` | Draft for review | User stories by role, main journeys and alternative flows, failure scenarios, requested-topic coverage. |
 | `architecture.md` | Final (v1.0) | System shape, frontend/backend responsibilities, module boundaries, REST conventions, auth, integrations, trade-offs. |
 | `database-design.md` | Final (v1.0) | MongoDB collections, fields/types, validation, indexes, ER diagram, embedding decisions, availability/concurrency design, resolved design decisions. |
-| `api-specification.md` | Final (v1.1) | Endpoint-by-endpoint REST contract; amended for Origin requirement, 16 KB body limit, rate limits and `429 RATE_LIMITED`. Cross-checked with OpenAPI. |
-| `openapi.yaml` | Final (v1.1) | Machine-readable OpenAPI 3.0.3 contract for v1 endpoints only, including `429 RATE_LIMITED`. |
+| `api-specification.md` | Final (v1.1), auth section revised 2026-12-04 | Endpoint-by-endpoint REST contract; amended for Origin requirement, 16 KB body limit, rate limits and `429 RATE_LIMITED`. Auth section now describes Better Auth (ADR-009). Cross-checked with OpenAPI. |
+| `openapi.yaml` | Final (v1.1), auth paths revised 2026-12-04 | Machine-readable OpenAPI 3.0.3 contract for v1 endpoints only, including `429 RATE_LIMITED` and the Better Auth paths. |
 | `ui-ux-plan.md` | Final (v1.0) | Sitemap, page inventory, navigation, dashboards, ASCII + Mermaid wireframes, component inventory, design system, responsive/a11y and state rules. |
 | `security-and-risk-analysis.md` | Draft — all SEC decisions accepted, pending finalization | Threat model, permission matrix, risk register, mitigations, critical release controls and security test checklist. |
 | `development-roadmap.md` | Final (v1.0) | Implementation-ready v1 roadmap: epics, task map, order, sprints, milestones, verification and open items. |
@@ -33,6 +33,7 @@ do not generate them all at once or fill them with placeholders.
 | `design/design-prompts.md` | Created | Generic step-by-step design workbook (design rationale, critique, hand-off). Not a decision record. |
 | `design/DESIGN.md` | Created | Stitch-importable design system derived from the approved UI plan §8 and Tailwind config; not a new decision. |
 | `design/stitch-prompts.md` | Created | Paste-ready Google Stitch prompts for generating v1 screens and the prototype flow; not a decision record. |
+| `design/image-sources.md` | Created | Licensed remote image used by the client and its allow-listed host; not a decision record. |
 | `adr/` | Created | Architecture Decision Records; ADR-003 records approved rate-limit/Origin configuration. |
 | `getting-started.md` | Partial | Manual MongoDB backup/restore and replica-set prerequisite only; install/run/test sections TBD. |
 | `api-contract.md` | Superseded | Replaced by `api-specification.md` + `openapi.yaml`; do not create a third contract. |
@@ -47,8 +48,12 @@ boundaries, authentication, seat concurrency, data access/validation, date
 representation, booking reference format, and scale/integrations posture.
 ADR-005 was revised on 2026-12-01: the approved choices are now the native
 MongoDB driver and `express-validator`; Mongoose and Zod are rejected. Affected
-docs carry a 2026-12-01 revision note. Version pinning remains governed by
-`AGENTS.md` §2 and roadmap task T-02.
+docs carry a 2026-12-01 revision note.
+ADR-009 was accepted on 2026-12-04: authentication is provided by Better Auth
+with MongoDB and three roles (`passenger`, `operator`, `admin`). It **supersedes
+ADR-003**; the old JWT/`scrypt`/`tokenVersion` design is kept only for history.
+PRD, data-model and API-contract updates for this change are pending operations.
+Version pinning remains governed by `AGENTS.md` §2 and roadmap task T-02.
 
 ## How to add a document
 

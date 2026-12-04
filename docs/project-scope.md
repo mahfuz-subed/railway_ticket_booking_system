@@ -3,7 +3,10 @@
 > **Status: DRAFT for review (v0.3).** Derived from `PRD.md` (FINAL, v1.1). This
 > document organises scope; it does **not** create new requirements.
 > **Revision 2026-12-01:** UD-08 reflects revised ADR-005 (native driver +
-> `express-validator`). Owner
+> `express-validator`).
+> **Revision 2026-12-04:** ADR-009 adds `operator` and `admin` role values. New
+> accounts remain passengers; role-management screens are a future operation.
+> Owner
 > decisions of 2026-11-30 are recorded in §7; the five that added v1 behaviour
 > were incorporated into PRD v1.1 as FR-16…FR-20, BR-17…BR-20 and AC-20…AC-24.
 > ADR-001…ADR-008 were accepted, and AMB-09 assumptions were confirmed, on
@@ -70,12 +73,12 @@ Grouping proposals only. Phase placement for payments and railway management is 
 **Ordering:** confirmed **before** Phase 4.
 
 ### Phase 4 — Railway management *(candidate, not in v1 — confirmed)*
-- Admin/staff roles; inventory CRUD for trains, routes, stops, schedules, fares, seats.
+- Admin/staff **screens and APIs**; inventory CRUD for trains, routes, stops, schedules, fares, seats. (Role values themselves are already in the model — ADR-009.)
 - Would replace or augment the seed script (FR-14, BR-12). Schedule **editing** belongs here; viewing remains in v1 (AMB-01).
 
-**Currently out of scope:** C-01 and PRD §8 — no admin/staff role or management UI/API in v1.
+**Currently out of scope:** admin/staff screens and APIs; the `operator` and `admin` role values exist in the model (ADR-009), but no management UI or API is part of the signup/signin feature.
 **Depends on:** Phase 3, as decided by the owner.
-**Decisions still required:** role set and permissions, approval workflow for schedule changes, whether edits affect existing bookings, audit history. **None decided.**
+**Decisions still required:** operator/admin permissions, approval workflow for schedule changes, whether edits affect existing bookings, audit history. The role set itself is recorded in PRD §2 and ADR-009.
 
 ### Phase 5 — Advanced railway operations *(candidate, not in v1)*
 - Waitlists, quotas/RAC, return journeys, multi-train connections, co-passenger details, notifications, QR/PDF tickets, mobile apps, deployment and monitoring.

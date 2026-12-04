@@ -6,9 +6,11 @@ info:
     FINAL v1 REST contract for the local demo, approved 2026-12-01 and
     cross-checked against docs/api-specification.md. Amended 2026-12-01 for
     security review: Origin required on POST/PATCH, 16 KB JSON body limit,
-    in-memory rate limits and 429 RATE_LIMITED. No payment, admin,
-    inventory-mutation, or seat-hold endpoints exist. Auth uses a JWT httpOnly
-    cookie; no Bearer token is accepted. Journey dates are Asia/Dhaka calendar
+    in-memory rate limits and 429 RATE_LIMITED. Amended 2026-12-04: ADR-009
+    replaces the custom JWT auth section with Better Auth endpoints under
+    /api/auth/*. No payment, admin, inventory-mutation, or seat-hold endpoints
+    exist. Auth uses the Better Auth httpOnly session cookie; no Bearer token is
+    accepted. Journey dates are Asia/Dhaka calendar
     dates (YYYY-MM-DD) and schedule times are Asia/Dhaka wall-clock strings
     (HH:mm).
 
@@ -18,7 +20,7 @@ servers:
     description: Local demo API (host and port are environment-specific)
 tags:
   - name: auth
-    description: Registration, login, logout
+    description: Better Auth sign-up, sign-in, sign-out and session lookup
   - name: train
     description: Public train search and schedule
   - name: seat
@@ -28,12 +30,12 @@ tags:
 security:
   - cookieAuth: []
 paths:
-  /auth/register:
+  /auth/sign-up/email:
     post:
-      operationId: registerPassenger
+      operationId: signUpEmail
       tags: [auth]
-      summary: Register a passenger account
-      description: Creates an account and sets the session cookie. Email uniqueness is enforced with case-insensitive collation.
+      summary: Register with email and password
+      description: Provided by Better Auth. New accounts have role passenger. Payloads are library-owned and verified at implementation.
       security: []
       requestBody:
         required: true
@@ -42,32 +44,24 @@ paths:
             schema:
               $ref: '#/components/schemas/RegisterRequest'
       responses:
-        '201':
-          description: Account created; session cookie set
+        '200':
+          description: Account created; session cookie set (Better Auth payload)
           headers:
             Set-Cookie:
               $ref: '#/components/headers/SessionCookie'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RegisterResponse'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Invalid request or email already registered (Better Auth error)
         '403':
           $ref: '#/components/responses/CsrfRejected'
-        '409':
-          $ref: '#/components/responses/EmailTaken'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
-  /auth/login:
+  /auth/sign-in/email:
     post:
-      operationId: loginPassenger
+      operationId: signInEmail
       tags: [auth]
-      summary: Log in and set the JWT httpOnly cookie
+      summary: Sign in with email and password
       security: []
       requestBody:
         required: true
@@ -77,39 +71,32 @@ paths:
               $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
-          description: Authenticated; session cookie set
+          description: Authenticated; session cookie set (Better Auth payload)
           headers:
             Set-Cookie:
               $ref: '#/components/headers/SessionCookie'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LoginResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/InvalidCredentials'
+          description: Invalid credentials (generic; email existence is not revealed)
         '403':
           $ref: '#/components/responses/CsrfRejected'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
-  /auth/logout:
+  /auth/sign-out:
     post:
-      operationId: logoutPassenger
+      operationId: signOut
       tags: [auth]
-      summary: Invalidate the token server-side and clear the cookie
-      description: Increments users.tokenVersion so the JWT cannot be reused even if the browser still holds it.
+      summary: End the Better Auth session and clear the cookie
+      description: Provided by Better Auth. The old session is invalidated server-side.
       responses:
-        '204':
-          description: Logged out; no response body
+        '200':
+          description: Signed out (Better Auth payload)
           headers:
             Set-Cookie:
-              description: |
-                rtb_session=; HttpOnly; SameSite=Lax; Path=/api; Max-Age=0; Secure (production only)
+              description: Better Auth session cookie cleared; exact name and flags are configuration-owned.
               schema:
                 type: string
         '401':
@@ -118,6 +105,16 @@ paths:
           $ref: '#/components/responses/CsrfRejected'
         '500':
           $ref: '#/components/responses/InternalError'
+  /auth/get-session:
+    get:
+      operationId: getSession
+      tags: [auth]
+      summary: Read the current session
+      description: Provided by Better Auth. Returns the session or null. Role is derived server-side and never accepted from the client.
+      security: []
+      responses:
+        '200':
+          description: Current session or null (Better Auth payload)
   /trains:
     get:
       operationId: searchTrains
@@ -319,8 +316,8 @@ components:
     cookieAuth:
       type: apiKey
       in: cookie
-      name: rtb_session
-      description: Signed JWT in an httpOnly cookie; no Bearer token is accepted.
+      name: better-auth.session_token
+      description: Better Auth httpOnly session cookie; exact name and flags are configuration-owned. No Bearer token is accepted.
   parameters:
     TrainNumber:
       name: trainNumber
@@ -338,8 +335,7 @@ components:
         $ref: '#/components/schemas/BookingReference'
   headers:
     SessionCookie:
-      description: |
-        rtb_session=<signed JWT>; HttpOnly; SameSite=Lax; Path=/api; Max-Age=3600; Secure (production only)
+      description: Better Auth session cookie (httpOnly). Exact name, flags and lifetime are set in Better Auth configuration and verified at implementation.
       schema:
         type: string
   schemas:
