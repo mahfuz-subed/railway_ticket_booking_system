@@ -1,59 +1,62 @@
-"use client";
+"use client"
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState, type FormEvent } from "react"
 
-import { register } from "@/api/auth";
-import { clearSeatDraft, readDraftReturnTo } from "@/lib/draft";
+import { getSessionRole, register } from "@/api/auth"
+import { clearSeatDraft, readDraftReturnTo } from "@/lib/draft"
+import { destinationForRole } from "@/lib/role-destination"
 
 type FieldErrors = {
-  name?: string;
-  email?: string;
-  password?: string;
-};
+  name?: string
+  email?: string
+  password?: string
+}
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function RegisterPage() {
-  const router = useRouter();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter()
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [errors, setErrors] = useState<FieldErrors>({})
+  const [formError, setFormError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+    event.preventDefault()
 
-    const nextErrors: FieldErrors = {};
-    if (!name.trim()) nextErrors.name = "Enter your name.";
-    if (!emailPattern.test(email.trim())) nextErrors.email = "Enter a valid email address.";
-    if (password.length < 8) nextErrors.password = "Use at least 8 characters.";
+    const nextErrors: FieldErrors = {}
+    if (!name.trim()) nextErrors.name = "Enter your name."
+    if (!emailPattern.test(email.trim()))
+      nextErrors.email = "Enter a valid email address."
+    if (password.length < 8) nextErrors.password = "Use at least 8 characters."
 
-    setErrors(nextErrors);
-    setFormError(null);
-    if (Object.keys(nextErrors).length > 0) return;
+    setErrors(nextErrors)
+    setFormError(null)
+    if (Object.keys(nextErrors).length > 0) return
 
-    setIsSubmitting(true);
+    setIsSubmitting(true)
     try {
-      const result = await register(name.trim(), email.trim(), password);
+      const result = await register(name.trim(), email.trim(), password)
       if (!result.ok) {
-        setFormError(result.message);
-        return;
+        setFormError(result.message)
+        return
       }
-      const returnTo = readDraftReturnTo();
-      clearSeatDraft();
-      router.push(returnTo ?? "/bookings");
+      const role = await getSessionRole()
+      const returnTo = readDraftReturnTo()
+      clearSeatDraft()
+      router.push(destinationForRole(role, returnTo))
     } catch {
-      setFormError("Could not create your account. Try again.");
+      setFormError("Could not create your account. Try again.")
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
-  const errorMessages = Object.values(errors).filter(Boolean);
+  const errorMessages = Object.values(errors).filter(Boolean)
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-col px-4 py-12 sm:px-6 lg:py-20">
@@ -62,7 +65,8 @@ export default function RegisterPage() {
           Create your account
         </h1>
         <p className="text-sm leading-relaxed text-rail-muted">
-          You will start as a passenger. You can search trains and book tickets right away.
+          You will start as a passenger. You can search trains and book tickets
+          right away.
         </p>
       </div>
 
@@ -72,13 +76,19 @@ export default function RegisterPage() {
         className="mt-8 flex flex-col gap-5 rounded-card border border-rail-border bg-rail-surface p-6"
       >
         {formError ? (
-          <div role="alert" className="rounded-sm border border-rail-danger p-4 text-sm text-rail-danger">
+          <div
+            role="alert"
+            className="rounded-sm border border-rail-danger p-4 text-sm text-rail-danger"
+          >
             {formError}
           </div>
         ) : null}
 
         {errorMessages.length > 0 ? (
-          <div role="alert" className="rounded-sm border border-rail-danger p-4 text-sm text-rail-danger">
+          <div
+            role="alert"
+            className="rounded-sm border border-rail-danger p-4 text-sm text-rail-danger"
+          >
             <p className="font-semibold">Check the details below.</p>
             <ul className="mt-2 list-disc pl-5">
               {errorMessages.map((message) => (
@@ -102,17 +112,24 @@ export default function RegisterPage() {
             placeholder="Your name"
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "name-error" : undefined}
-            className="min-h-12 rounded-sm border border-rail-border bg-rail-surface px-4 text-rail-ink placeholder:text-rail-muted focus:border-rail-green focus:outline-none focus:ring-2 focus:ring-rail-green focus:ring-offset-2"
+            className="min-h-12 rounded-sm border border-rail-border bg-rail-surface px-4 text-rail-ink placeholder:text-rail-muted focus:border-rail-green focus:ring-2 focus:ring-rail-green focus:ring-offset-2 focus:outline-none"
           />
           {errors.name ? (
-            <p id="name-error" role="alert" className="text-xs text-rail-danger">
+            <p
+              id="name-error"
+              role="alert"
+              className="text-xs text-rail-danger"
+            >
               {errors.name}
             </p>
           ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="text-sm font-semibold text-rail-ink">
+          <label
+            htmlFor="email"
+            className="text-sm font-semibold text-rail-ink"
+          >
             Email
           </label>
           <input
@@ -125,17 +142,24 @@ export default function RegisterPage() {
             placeholder="passenger@example.com"
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? "email-error" : undefined}
-            className="min-h-12 rounded-sm border border-rail-border bg-rail-surface px-4 text-rail-ink placeholder:text-rail-muted focus:border-rail-green focus:outline-none focus:ring-2 focus:ring-rail-green focus:ring-offset-2"
+            className="min-h-12 rounded-sm border border-rail-border bg-rail-surface px-4 text-rail-ink placeholder:text-rail-muted focus:border-rail-green focus:ring-2 focus:ring-rail-green focus:ring-offset-2 focus:outline-none"
           />
           {errors.email ? (
-            <p id="email-error" role="alert" className="text-xs text-rail-danger">
+            <p
+              id="email-error"
+              role="alert"
+              className="text-xs text-rail-danger"
+            >
               {errors.email}
             </p>
           ) : null}
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="password" className="text-sm font-semibold text-rail-ink">
+          <label
+            htmlFor="password"
+            className="text-sm font-semibold text-rail-ink"
+          >
             Password
           </label>
           <input
@@ -147,12 +171,18 @@ export default function RegisterPage() {
             autoComplete="new-password"
             minLength={8}
             aria-invalid={Boolean(errors.password)}
-            aria-describedby={errors.password ? "password-error" : "password-help"}
+            aria-describedby={
+              errors.password ? "password-error" : "password-help"
+            }
             placeholder="At least 8 characters"
-            className="min-h-12 rounded-sm border border-rail-border bg-rail-surface px-4 text-rail-ink placeholder:text-rail-muted focus:border-rail-green focus:outline-none focus:ring-2 focus:ring-rail-green focus:ring-offset-2"
+            className="min-h-12 rounded-sm border border-rail-border bg-rail-surface px-4 text-rail-ink placeholder:text-rail-muted focus:border-rail-green focus:ring-2 focus:ring-rail-green focus:ring-offset-2 focus:outline-none"
           />
           {errors.password ? (
-            <p id="password-error" role="alert" className="text-xs text-rail-danger">
+            <p
+              id="password-error"
+              role="alert"
+              className="text-xs text-rail-danger"
+            >
               {errors.password}
             </p>
           ) : (
@@ -165,7 +195,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex min-h-12 items-center justify-center rounded-sm bg-rail-green px-6 font-semibold text-white transition-colors hover:bg-rail-green/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rail-green focus-visible:ring-offset-2 disabled:opacity-60"
+          className="inline-flex min-h-12 items-center justify-center rounded-sm bg-rail-green px-6 font-semibold text-white transition-colors hover:bg-rail-green/90 focus-visible:ring-2 focus-visible:ring-rail-green focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </button>
@@ -173,10 +203,13 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-sm text-rail-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-rail-navy underline underline-offset-4">
+        <Link
+          href="/login"
+          className="font-semibold text-rail-navy underline underline-offset-4"
+        >
           Log in
         </Link>
       </p>
     </div>
-  );
+  )
 }

@@ -7,9 +7,11 @@ the **same change** as that code.
 
 ## Current status
 
-Kickoff only. No application code, framework, or dependency exists yet. The
-documents marked *planned* below are created as the corresponding work begins —
-do not generate them all at once or fill them with placeholders.
+Implementation in progress (synced 2026-12-05). Both packages are scaffolded;
+auth, the app shell, login/register, the admin dashboard shell, the
+role-assignment page and its API endpoint exist. Most v1 features remain open.
+The documents marked *planned* below are still created as work begins — do not
+generate them all at once or fill them with placeholders.
 
 ## Documents
 
@@ -25,6 +27,11 @@ do not generate them all at once or fill them with placeholders.
 | `api-specification.md` | Final (v1.1), auth section revised 2026-12-04 | Endpoint-by-endpoint REST contract; amended for Origin requirement, 16 KB body limit, rate limits and `429 RATE_LIMITED`. Auth section now describes Better Auth (ADR-009). Cross-checked with OpenAPI. |
 | `openapi.yaml` | Final (v1.1), auth paths revised 2026-12-04 | Machine-readable OpenAPI 3.0.3 contract for v1 endpoints only, including `429 RATE_LIMITED` and the Better Auth paths. |
 | `ui-ux-plan.md` | Final (v1.0) | Sitemap, page inventory, navigation, dashboards, ASCII + Mermaid wireframes, component inventory, design system, responsive/a11y and state rules. |
+| `admin-dashboard.md` | Accepted scope amendment (2026-12-04) | Written spec for the UI-only `/dashboard` layout and `/dashboard/roles` page; the two-page exception to the plan's future-only admin screens. |
+| `admin-users-table.md` | Accepted plan (2026-12-05) | Owner-requested replacement of the role form with user counts and a per-row role table; implementation follows one operation at a time. |
+| `role-based-dashboard.md` | Implemented (2026-12-05) | Role-filtered sidebar, server-checked route guards and an operator placeholder; full checks green apart from pre-existing client lint errors. |
+| `operator-train-form.md` | Implemented (2026-12-05) | Operator-only, UI-only train creation form with a timetable-style stops editor; no database call yet. |
+| `train-creation-api.md` | Proposed (2026-12-05) | Save-a-train endpoint with server-derived creator id and taka→paisa conversion; ADR-013. |
 | `security-and-risk-analysis.md` | Draft — all SEC decisions accepted, pending finalization | Threat model, permission matrix, risk register, mitigations, critical release controls and security test checklist. |
 | `development-roadmap.md` | Final (v1.0) | Implementation-ready v1 roadmap: epics, task map, order, sprints, milestones, verification and open items. |
 | `requirements-traceability.md` | Final (v1.0) | FR/user story/AC → epic/task/test cross-reference; no requirement changes. |
@@ -38,7 +45,7 @@ do not generate them all at once or fill them with placeholders.
 | `getting-started.md` | Partial | Manual MongoDB backup/restore and replica-set prerequisite only; install/run/test sections TBD. |
 | `api-contract.md` | Superseded | Replaced by `api-specification.md` + `openapi.yaml`; do not create a third contract. |
 | `data-model.md` | Planned | MongoDB collections, indexes, and invariants (especially seat uniqueness). Updated with every schema change. |
-| `testing.md` | Planned | Test strategy, commands, fixture/database isolation rules. |
+| `testing.md` | Created 2026-12-05 | Current test tools, commands and coverage; booking/concurrency tests still pending. |
 
 ## Decision records
 
@@ -54,6 +61,12 @@ with MongoDB and three roles (`passenger`, `operator`, `admin`). It **supersedes
 ADR-003**; the old JWT/`scrypt`/`tokenVersion` design is kept only for history.
 PRD, data-model and API-contract updates for this change are pending operations.
 Version pinning remains governed by `AGENTS.md` §2 and roadmap task T-02.
+`admin-dashboard.md` records the 2026-12-04 scope amendment for a UI-only admin
+dashboard and role-assignment page. ADR-010 is accepted, the privileged
+role-change endpoint is implemented and the table page is wired to it. ADR-011
+is **Accepted**: the admin list endpoint and user-count table UI are implemented.
+ADR-012 is **Accepted**: server-checked route guards and role-filtered sidebar
+links are implemented.
 
 ## How to add a document
 

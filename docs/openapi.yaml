@@ -8,9 +8,10 @@ info:
     security review: Origin required on POST/PATCH, 16 KB JSON body limit,
     in-memory rate limits and 429 RATE_LIMITED. Amended 2026-12-04: ADR-009
     replaces the custom JWT auth section with Better Auth endpoints under
-    /api/auth/*. No payment, admin, inventory-mutation, or seat-hold endpoints
-    exist. Auth uses the Better Auth httpOnly session cookie; no Bearer token is
-    accepted. Journey dates are Asia/Dhaka calendar
+    /api/auth/*. No payment, inventory-mutation, or seat-hold endpoints exist.
+    One admin role-assignment endpoint is implemented under ADR-010 and wired
+    to the client form. Auth uses the Better Auth httpOnly session cookie; no
+    Bearer token is accepted. Journey dates are Asia/Dhaka calendar
     dates (YYYY-MM-DD) and schedule times are Asia/Dhaka wall-clock strings
     (HH:mm).
 
@@ -21,6 +22,8 @@ servers:
 tags:
   - name: auth
     description: Better Auth sign-up, sign-in, sign-out and session lookup
+  - name: admin
+    description: Privileged role assignment (ADR-010, implemented)
   - name: train
     description: Public train search and schedule
   - name: seat
@@ -311,6 +314,121 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/admin/users/role:
+    patch:
+      operationId: changeUserRole
+      tags: [admin]
+      summary: Change a user's role (ADR-010, implemented)
+      description: |
+        Admin-only. The actor's role comes from the Better Auth session, never
+        from the request body. Only user.role is changed and no ObjectId is
+        exposed. Setting the current role again is idempotent. Origin check and
+        a limit of 10 requests/hour/IP apply.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleChangeRequest'
+      responses:
+        '200':
+          description: Role updated or already set
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleChangeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Actor is not an admin, or Origin was rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/SelfRoleChangeForbidden'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List users for the admin role table (ADR-011, implemented)
+      description: |
+        Admin-only. Actor role comes from the Better Auth session, never from
+        the request. Only email, name, role and createdAt are returned;
+        ObjectIds are never exposed. Sorted by createdAt descending, no
+        pagination in v1. Unknown stored roles are shown as passenger.
+      responses:
+        '200':
+          description: User list with count
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Actor is not an admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/trains:
+    post:
+      operationId: createTrain
+      tags: [train]
+      summary: Create a new train (ADR-013)
+      description: |
+        Operator or admin only. Actor id (createdBy) and role come from the
+        Better Auth session, never from the request body. Fares are submitted
+        in BDT taka and converted to integer paisa on the server. Origin check
+        and rate limiting apply.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTrainRequest'
+      responses:
+        '201':
+          description: Train created
+          headers:
+            Location:
+              description: URI of the created train resource
+              schema:
+                type: string
+                example: /api/v1/trains/T101
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateTrainResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Actor is not an operator/admin, or Origin was rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/TrainNumberTaken'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
 components:
   securitySchemes:
     cookieAuth:
@@ -339,6 +457,57 @@ components:
       schema:
         type: string
   schemas:
+    AdminUser:
+      type: object
+      required: [email, name, role, createdAt]
+      properties:
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+    AdminUserListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+        meta:
+          $ref: '#/components/schemas/Meta'
+    UserRole:
+      type: string
+      enum: [passenger, operator, admin]
+    RoleChangeRequest:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+          format: email
+          example: passenger@example.com
+        role:
+          $ref: '#/components/schemas/UserRole'
+    RoleChangeResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [email, role]
+          properties:
+            email:
+              type: string
+              format: email
+            role:
+              $ref: '#/components/schemas/UserRole'
+        meta:
+          $ref: '#/components/schemas/Meta'
     StationCode:
       type: string
       pattern: '^[A-Z]{3,5}$'
@@ -496,6 +665,103 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ClassFare'
+    CreateTrainStopInput:
+      type: object
+      required: [stationCode]
+      properties:
+        stationCode:
+          $ref: '#/components/schemas/StationCode'
+        arrivalTime:
+          $ref: '#/components/schemas/LocalTime'
+        departureTime:
+          $ref: '#/components/schemas/LocalTime'
+    CreateTrainRequest:
+      type: object
+      required: [number, acFareBdt, nonAcFareBdt, stops]
+      properties:
+        number:
+          $ref: '#/components/schemas/TrainNumber'
+        name:
+          type: string
+          maxLength: 100
+          example: Intercity 101
+        acFareBdt:
+          oneOf:
+            - type: string
+            - type: number
+          description: Non-negative BDT taka amount for AC class
+          example: '325.00'
+        nonAcFareBdt:
+          oneOf:
+            - type: string
+            - type: number
+          description: Non-negative BDT taka amount for NON_AC class
+          example: '250.00'
+        stops:
+          type: array
+          minItems: 2
+          items:
+            $ref: '#/components/schemas/CreateTrainStopInput'
+    TrainClassFareMinor:
+      type: object
+      required: [class, fareBdtMinor]
+      properties:
+        class:
+          $ref: '#/components/schemas/SeatClass'
+        fareBdtMinor:
+          type: integer
+          minimum: 0
+          example: 32500
+    CreatedTrainStop:
+      type: object
+      required: [stationCode, order]
+      properties:
+        stationCode:
+          $ref: '#/components/schemas/StationCode'
+        order:
+          type: integer
+          minimum: 1
+        arrivalTime:
+          $ref: '#/components/schemas/LocalTime'
+        departureTime:
+          $ref: '#/components/schemas/LocalTime'
+    CreatedTrain:
+      type: object
+      required: [number, timezone, utcOffset, classes, stops, createdBy, createdAt, updatedAt]
+      properties:
+        number:
+          $ref: '#/components/schemas/TrainNumber'
+        name:
+          type: string
+        timezone:
+          type: string
+          enum: [Asia/Dhaka]
+        utcOffset:
+          type: string
+          enum: ['+06:00']
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainClassFareMinor'
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreatedTrainStop'
+        createdBy:
+          type: string
+          example: user_01J0000000000000000000000
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        updatedAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+    CreateTrainResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/CreatedTrain'
+        meta:
+          $ref: '#/components/schemas/Meta'
     AvailabilitySeat:
       type: object
       required: [number, status]
@@ -774,6 +1040,18 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
     SeatConflict:
       description: One or more seats were reserved concurrently; no booking was created
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    SelfRoleChangeForbidden:
+      description: An admin cannot change their own role
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    TrainNumberTaken:
+      description: A train with this number already exists
       content:
         application/json:
           schema:

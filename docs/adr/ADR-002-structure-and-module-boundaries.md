@@ -3,6 +3,9 @@
 **Status:** Accepted (2026-11-30)
 **Date:** 2026-11-30
 **Traces:** `AGENTS.md` §3.1/§3.3/§7, PRD C-05, NFR-08, architecture §5–6
+**Amendment 2026-12-05 (owner instruction):** implemented modules use
+`model`/`service`/`controller`/`routes`. The `repository` and `types` files in
+items 2 and 4 are planning history, not the current module shape.
 
 ## Context
 The owner asked to evaluate a "modular monolith structure" but to ignore it and

@@ -1,6 +1,6 @@
 # MongoDB Data Model — Railway Ticket Booking System
 
-> **Status: FINAL — approved 2026-11-30. No application code.**
+> **Status: FINAL — approved 2026-11-30. Implementation in progress as of 2026-12-05.**
 > **Revision 2026-12-01:** ADR-005 revised — native MongoDB driver +
 > `express-validator`; Mongoose/Zod and ODM schema validation removed.
 > **Revision 2026-12-04:** ADR-009 supersedes ADR-003 — Better Auth owns the
@@ -165,6 +165,10 @@ model (ADR-009 supersedes ADR-003).
 enforced by Better Auth configuration (BR-06/AC-19).
 **Queries:** session/role lookup by the Better Auth session token; bookings are
 filtered by owner id from that server session (BR-07).
+**Role changes (ADR-010, implemented):** a privileged domain endpoint updates
+`role` with a native-driver `$set` after checking the admin session;
+`input: false` only blocks client-supplied values on Better Auth routes. The
+collection shape and indexes do not change.
 
 ---
 
@@ -196,12 +200,14 @@ results and train detail.
 | `utcOffset` | string | Yes | Constant `"+06:00"` (ADR-006). |
 | `classes` | array of `{ class: enum("AC","NON_AC"), fareBdtMinor: int }` | Yes | At least one; unique class values; `fareBdtMinor >= 0`; two classes confirmed (A-04). |
 | `stops` | array of `{ stationCode: string, order: int, arrivalTime?: string, departureTime?: string }` | Yes | ≥ 2 stops; unique `order` and `stationCode` per train; times match `HH:mm`; times are Asia/Dhaka wall-clock. |
+| `createdBy` | string | Yes (new trains) | User id from the server session (ADR-013); never client-supplied. Old seeded trains may lack it until backfilled. |
 | `createdAt`, `updatedAt` | Date (UTC) | Yes | Audit only. |
 
 **Relationships:** one train → many seats, bookings and reservations; stops
 reference `stations.code`.
 **Indexes:**
-- `{ number: 1 }` **unique**.
+- `{ number: 1 }` **unique** (enforced in code at startup).
+- `{ createdBy: 1 }` — supports future "trains created by this operator" queries.
 - `{ "stops.stationCode": 1 }` multikey — supports searching trains serving a station.
 - `{ "classes.class": 1 }` multikey — optional support for class-filtered queries.
 

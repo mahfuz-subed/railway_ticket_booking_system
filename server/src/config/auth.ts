@@ -5,7 +5,7 @@ import { client, db } from "./db.ts";
 
 const secret = process.env.BETTER_AUTH_SECRET;
 const baseURL = process.env.BETTER_AUTH_URL;
-const clientOrigin = process.env.CLIENT_ORIGIN ?? "http://localhost:3000";
+export const clientOrigin = process.env.CLIENT_ORIGIN ?? "http://localhost:3000";
 
 if (!secret || !baseURL) {
   throw new Error("BETTER_AUTH_SECRET and BETTER_AUTH_URL must be set");

@@ -19,5 +19,9 @@ below are **Accepted**.
 | [ADR-007](ADR-007-booking-reference-format.md) | Human-readable booking reference | Accepted | FR-15, AC-17 |
 | [ADR-008](ADR-008-scalability-and-integrations.md) | Scale posture and external integrations | Accepted | Deployment/integration work |
 | [ADR-009](ADR-009-authentication-and-roles.md) | Better Auth authentication and three roles (`passenger` / `operator` / `admin`) | Accepted (2026-12-04); supersedes ADR-003 | FR-01, FR-02, FR-03, FR-20, C-01 |
+| [ADR-010](ADR-010-admin-role-assignment.md) | Privileged role assignment endpoint | Accepted (2026-12-04), implemented | API-ADM01, `admin-dashboard.md` |
+| [ADR-011](ADR-011-admin-user-listing.md) | Admin user listing for the role table | Accepted (2026-12-05), endpoint implemented, UI pending | `admin-users-table.md` |
+| [ADR-012](ADR-012-role-based-route-guards.md) | Server-checked role guards for dashboard routes | Accepted (2026-12-05), guards implemented | `role-based-dashboard.md` |
+| [ADR-013](ADR-013-train-creation-ownership.md) | Operator-created trains and creator ownership | **Proposed (2026-12-05)** — owner approval needed before code | `train-creation-api.md` |
 
 Product assumptions AMB-09 (A-01/A-02/A-04/A-05/A-08) are **not** decided by these ADRs; they were confirmed separately by the owner on 2026-11-30 (origin-stop departure is the cancellation cutoff).

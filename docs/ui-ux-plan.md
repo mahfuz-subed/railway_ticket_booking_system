@@ -8,6 +8,15 @@
 > implementation-ready. Any UI dependency beyond Tailwind CSS needs approval
 > under `AGENTS.md` §7.
 
+> **Revision 2026-12-04:** the owner requested a UI-only admin dashboard and
+> role-assignment page. `admin-dashboard.md` is the only exception to the
+> "future only" notes below; all other operator/admin screens stay future work.
+> **Revision 2026-12-05 (accepted):** `role-based-dashboard.md` adds a narrow
+> exception — a role-filtered sidebar, server-checked route guards and an
+> operator placeholder page. Real operator tools remain future work.
+> **Revision 2026-12-05 (proposed):** `operator-train-form.md` adds one UI-only
+> train entry form for operators; P-F04 inventory management remains future.
+
 **Version:** 1.0 (final) · **Date:** 2026-12-01
 
 ---
@@ -88,10 +97,13 @@ parameter (`?class=AC`) on the same page — no new endpoint.
 | --- | --- | --- | --- | --- |
 | P-F01 | `/operator` | Staff dashboard: booking lookup, today's departures, assistance queue | Station staff | FUTURE Phase 4; permissions remain undefined (UI-05 confirmed) |
 | P-F02 | `/operator/bookings/[reference]` | Assisted booking view | Station staff | FUTURE; ownership/privacy rules undefined (UI-05 confirmed) |
-| P-F03 | `/admin` | Admin dashboard: inventory and booking oversight | Administrator | FUTURE Phase 4 (AMB-01/AMB-04) |
+| P-F03 | `/admin` | Admin dashboard: inventory and booking oversight | Administrator | Inventory/booking oversight remains FUTURE; the separate UI-only `/dashboard` and `/dashboard/roles` pages are in scope per `admin-dashboard.md` |
 | P-F04 | `/admin/trains` | Train/route/schedule/fare/seat management | Administrator | FUTURE; would replace seed-only inventory (BR-12) |
 
-Do not create these routes, links or navigation entries in v1.
+Except for the UI-only admin dashboard and role-assignment page in
+`admin-dashboard.md`, do not create these routes, links or navigation entries
+in v1. Operator pages (P-F01/P-F02), inventory management (P-F04) and all other
+admin pages stay future work.
 
 ---
 
@@ -170,7 +182,7 @@ flowchart LR
 +---------------------------+-----------------------------------+
 ```
 
-### 4.3 FUTURE dashboards — concepts only, not v1
+### 4.3 FUTURE dashboards — concepts only (except the in-scope UI-only pages in admin-dashboard.md)
 
 **Operator (P-F01):**
 ```

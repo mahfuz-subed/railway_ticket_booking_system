@@ -73,6 +73,11 @@
 | Payment system | Capture payment, issue refunds | Not in v1 (BR-11). Phase 3 (AMB-03); provider and rules still open. |
 
 Do not implement or design endpoints for these roles without a PRD amendment.
+**2026-12-05 note:** the role values and the admin role-assignment page/endpoint
+are a documented scope addition (`PRD.md` C-01, `admin-dashboard.md`, ADR-010);
+operator screens and inventory management remain out of scope. **Accepted
+2026-12-05:** `role-based-dashboard.md` and ADR-012 add only an operator
+placeholder page plus role-based route guards; no operator actions are defined.
 
 ---
 

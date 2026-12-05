@@ -1,6 +1,6 @@
 # REST API Specification — Railway Ticket Booking System
 
-> **Status: FINAL — approved 2026-12-01. Auth section revised 2026-12-04.**
+> **Status: FINAL — approved 2026-12-01. Auth section revised 2026-12-04; admin role endpoint added 2026-12-04 (ADR-010 accepted); train creation endpoint added 2026-12-05 (ADR-013).**
 > Derived from `PRD.md` v1.1 (FINAL), `architecture.md` v1.0 (FINAL),
 > `database-design.md` v1.0 (FINAL), ADR-009 and accepted
 > ADR-004/005/006/007/008. ADR-003 is superseded by ADR-009.
@@ -24,17 +24,23 @@ replaces Zod)
 | Auth | API-A02 | `POST /api/auth/sign-in/email` | Public | FR-02 |
 | Auth | API-A03 | `POST /api/auth/sign-out` | Authenticated | FR-03 |
 | Auth | API-A04 | `GET /api/auth/get-session` | Session lookup | FR-02, FR-20 |
+| Admin | API-ADM01 | `PATCH /api/v1/admin/users/role` | Admin (session) | ADR-009, ADR-010 |
+| Admin | API-ADM02 | `GET /api/v1/admin/users` | Admin (session) | ADR-011 |
 | Train | API-T01 | `GET /api/trains?origin=&destination=&date=` | Public (Guest) | FR-04, FR-05, FR-17 |
 | Train | API-T02 | `GET /api/trains/{trainNumber}` | Public (Guest) | FR-06 |
+| Train | API-T03 | `POST /api/v1/trains` | Operator / Admin (session) | ADR-013 |
 | Seat | API-S01 | `GET /api/trains/{trainNumber}/availability?date=&class=` | Public (Guest) | FR-07 |
 | Booking | API-B01 | `POST /api/bookings` | Passenger | FR-08, FR-09, FR-15 |
 | Booking | API-B02 | `GET /api/bookings` | Passenger | FR-10 |
 | Booking | API-B03 | `GET /api/bookings/{reference}` | Passenger (owner) | FR-11 |
 | Booking | API-B04 | `PATCH /api/bookings/{reference}/cancel` | Passenger (owner) | FR-12, FR-18 |
 
-**Explicitly absent in v1:** payment endpoints, admin/inventory-mutation
-endpoints, seat-hold/reservation-management endpoints, guest booking lookup,
-password reset, and email verification.
+**Explicitly absent in v1:** payment endpoints, train edit/delete/private-list
+endpoints, station/seat inventory-mutation endpoints,
+seat-hold/reservation-management endpoints, guest booking lookup, password
+reset, and email verification. The privileged/operator surfaces are
+role-assignment API-ADM01 (ADR-010, implemented), admin user list API-ADM02
+(ADR-011, implemented), and train creation API-T03 (ADR-013).
 
 ---
 
@@ -185,6 +191,71 @@ Contract rules:
   applies to our domain endpoints, not to library-owned auth routes.
 - **Trace:** FR-01/02/03/20, BR-06/13, AC-01/02/03/19/24, ADR-009.
 
+### API-ADM01 — Change a user's role (ADR-010, implemented)
+
+> Implemented 2026-12-04 (ADR-010 accepted) and wired to the client table.
+
+- **Method / URL:** `PATCH /api/v1/admin/users/role`. (`openapi.yaml` uses
+  `/v1/admin/users/role` because its `servers.url` is `/api`. This follows the
+  implemented `/api/v1` mount; see the stale-URL note in ADR-010.)
+- **Purpose:** let an admin set one account to `passenger`, `operator` or
+  `admin` (ADR-009, `admin-dashboard.md`).
+- **Auth:** session required; the actor's **session-derived** `role` must be
+  `admin`. The client never supplies the actor's role or identity. Origin check
+  applies; 10 requests/hour/IP.
+- **Request body:** `{ "email": "passenger@example.com", "role": "operator" }`.
+  `email` must be a valid email; `role` must be one of the three ADR-009 values.
+  Unknown fields are ignored. Internal ObjectIds are never sent or returned.
+- **Behaviour:** unknown email → `404 NOT_FOUND`; changing one's own role →
+  `409 SELF_ROLE_CHANGE_FORBIDDEN`; repeating the current role is idempotent →
+  `200`. Only `user.role` is updated, via the model's native-driver collection.
+- **Response `200`:**
+
+```json
+{
+  "data": { "email": "passenger@example.com", "role": "operator" },
+  "meta": { "requestId": "01J..." }
+}
+```
+
+- **Errors:** `401 AUTH_REQUIRED`, `403 ROLE_FORBIDDEN`, `403 CSRF_REJECTED`,
+  `404 NOT_FOUND`, `409 SELF_ROLE_CHANGE_FORBIDDEN`, `422 VALIDATION_FAILED`,
+  `429 RATE_LIMITED`, `500`.
+- **Trace:** ADR-009, ADR-010, `admin-dashboard.md`.
+
+### API-ADM02 — List users (ADR-011, implemented)
+
+> Implemented 2026-12-05 (ADR-011 accepted) and wired to the client table.
+
+- **Method / URL:** `GET /api/v1/admin/users`. (`openapi.yaml` uses
+  `/v1/admin/users` because its `servers.url` is `/api`.)
+- **Purpose:** supply the admin user table and its role counts
+  (`admin-users-table.md`).
+- **Auth:** session required; the actor's **session-derived** role must be
+  `admin`. `GET` needs no Origin check; the global rate limit applies.
+- **Response `200`:**
+
+```json
+{
+  "data": [
+    {
+      "email": "rahim@example.com",
+      "name": "Rahim Ahmed",
+      "role": "passenger",
+      "createdAt": "2026-12-01T06:00:00.000Z"
+    }
+  ],
+  "meta": { "count": 1, "requestId": "01J..." }
+}
+```
+
+- **Rules:** fields are explicitly allow-listed (`email`, `name`, `role`,
+  `createdAt`); internal ObjectIds are never serialized. Sorted by `createdAt`
+  descending. Unknown stored roles display as `passenger`. No pagination in v1.
+- **Errors:** `401 AUTH_REQUIRED`, `403 ROLE_FORBIDDEN`, `429 RATE_LIMITED`,
+  `500`.
+- **Trace:** ADR-009, ADR-011, `admin-users-table.md`.
+
 ---
 
 ## 4. Train module
@@ -254,6 +325,69 @@ Contract rules:
 (DD-14). Stops are sorted by `order`.
 - **Errors:** `404 NOT_FOUND`, `422 VALIDATION_FAILED` (malformed number), `500`.
 - **Trace:** AC-05.
+
+### API-T03 — Create a train (ADR-013)
+- **Method / URL:** `POST /api/v1/trains` (`openapi.yaml` uses `/v1/trains`
+  because its `servers.url` is `/api`).
+- **Purpose:** allow an operator or admin to create a new train and record
+  its creator (`createdBy`) for future ownership enforcement
+  (`train-creation-api.md`, ADR-013).
+- **Auth:** session required; the actor's **session-derived** `role` must be
+  `operator` or `admin`. The actor's `id` (`createdBy`) and `role` come from
+  the server session and are never accepted from the client. Origin check and
+  rate limiting apply.
+- **Request body:**
+
+```json
+{
+  "number": "T101",
+  "name": "Intercity 101",
+  "acFareBdt": "325.00",
+  "nonAcFareBdt": "250.00",
+  "stops": [
+    { "stationCode": "DAC", "departureTime": "08:00" },
+    { "stationCode": "CHT", "arrivalTime": "11:40", "departureTime": "12:05" }
+  ]
+}
+```
+
+  `number` matches `^[A-Z][0-9]{2,5}$`; `name` is optional and trimmed;
+  `acFareBdt` and `nonAcFareBdt` are non-negative BDT taka amounts converted to
+  integer paisa (`fareBdtMinor`) on the server; `stops` has at least 2 stops
+  with unique `stationCode` values (`^[A-Z]{3,5}$`) and `HH:mm` Asia/Dhaka
+  times. Unknown request fields are ignored.
+- **Server-derived fields:** `classes[].class`, `classes[].fareBdtMinor`,
+  `stops[].order` (1-based), `timezone` (`"Asia/Dhaka"`), `utcOffset`
+  (`"+06:00"`), `createdBy`, `createdAt`, `updatedAt`.
+- **Response `201`:** `Location: /api/v1/trains/T101` header and:
+
+```json
+{
+  "data": {
+    "number": "T101",
+    "name": "Intercity 101",
+    "timezone": "Asia/Dhaka",
+    "utcOffset": "+06:00",
+    "classes": [
+      { "class": "AC", "fareBdtMinor": 32500 },
+      { "class": "NON_AC", "fareBdtMinor": 25000 }
+    ],
+    "stops": [
+      { "stationCode": "DAC", "order": 1, "departureTime": "08:00" },
+      { "stationCode": "CHT", "order": 2, "arrivalTime": "11:40", "departureTime": "12:05" }
+    ],
+    "createdBy": "user_01J...",
+    "createdAt": "2026-12-05T11:30:00.000Z",
+    "updatedAt": "2026-12-05T11:30:00.000Z"
+  },
+  "meta": { "requestId": "01J..." }
+}
+```
+
+  No MongoDB ObjectId is serialized.
+- **Errors:** `401 AUTH_REQUIRED`, `403 ROLE_FORBIDDEN`, `403 CSRF_REJECTED`,
+  `409 TRAIN_NUMBER_TAKEN`, `422 VALIDATION_FAILED`, `429 RATE_LIMITED`, `500`.
+- **Trace:** ADR-013, `train-creation-api.md`, `database-design.md` §4.3.
 
 ---
 
@@ -424,8 +558,9 @@ Contract rules:
 
 ## 8. Non-goals for v1 endpoints
 
-- No `POST/PATCH/DELETE /api/trains`, `/api/stations`, `/api/seats` — inventory
-  is seed-only (BR-12/FR-14).
+- No `PATCH/DELETE /api/v1/trains`, `/api/stations`, `/api/seats` — train
+  creation is `POST`-only in v1 (ADR-013); other inventory remains seed-only
+  (BR-12/FR-14).
 - No `POST /api/reservations`, no hold/release/expiry endpoint (AS-02, DD-04).
 - No `GET /api/bookings?reference=...` for guests (DD-12).
 - No webhook receiver, no payment provider callback, no notification endpoint.

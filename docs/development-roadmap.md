@@ -1,6 +1,8 @@
 # Development Roadmap — Railway Ticket Booking System (v1)
 
-> **Status: FINAL — approved 2026-12-01. No code written.**
+> **Status: FINAL — approved 2026-12-01. Implementation in progress as of
+> 2026-12-05.** Auth, app shell, login/register, admin dashboard shell,
+> role-assignment page and its API endpoint are done; most roadmap tasks remain open.
 > **Revision 2026-12-01:** ADR-005 revised — native MongoDB driver +
 > `express-validator`; Mongoose and Zod removed.
 > Derived from `PRD.md` v1.1 (FINAL), `project-scope.md` v0.3, `user-flows.md`
@@ -26,8 +28,8 @@
   changes.
 - **UD-07 remains open** (extra search/detail fields). Planning assumption:
   keep the FR-05/FR-06 minimum fields. It does not block the roadmap.
-- **No application code, package or framework setup exists yet**, matching
-  `AGENTS.md` §2.
+- **Planning assumption:** code and packages did not exist yet at approval.
+  Both packages are now scaffolded (2026-12-05).
 
 ### Documentation inspection notes (planning prerequisites)
 | Finding | Handled by |

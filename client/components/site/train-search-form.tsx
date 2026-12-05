@@ -20,12 +20,22 @@ function todayInDhaka() {
   }).format(new Date());
 }
 
-export function TrainSearchForm() {
+type TrainSearchFormProps = {
+  initialOrigin?: string;
+  initialDestination?: string;
+  initialDate?: string;
+};
+
+export function TrainSearchForm({
+  initialOrigin = "",
+  initialDestination = "",
+  initialDate,
+}: TrainSearchFormProps = {}) {
   const router = useRouter();
   const today = useMemo(todayInDhaka, []);
-  const [origin, setOrigin] = useState("");
-  const [destination, setDestination] = useState("");
-  const [date, setDate] = useState(today);
+  const [origin, setOrigin] = useState(initialOrigin);
+  const [destination, setDestination] = useState(initialDestination);
+  const [date, setDate] = useState(initialDate || today);
   const [errors, setErrors] = useState<FieldErrors>({});
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -35,9 +45,7 @@ export function TrainSearchForm() {
     const from = origin.trim();
     const to = destination.trim();
 
-    if (!from) nextErrors.origin = "Enter a departure station.";
-    if (!to) nextErrors.destination = "Enter an arrival station.";
-    else if (from.toLowerCase() === to.toLowerCase()) {
+    if (from && to && from.toLowerCase() === to.toLowerCase()) {
       nextErrors.destination = "Choose a different arrival station.";
     }
     if (!date) nextErrors.date = "Choose a journey date.";
@@ -46,7 +54,10 @@ export function TrainSearchForm() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const params = new URLSearchParams({ origin: from, destination: to, date });
+    const params = new URLSearchParams();
+    if (from) params.set("origin", from);
+    if (to) params.set("destination", to);
+    params.set("date", date);
     router.push(`/search?${params.toString()}`);
   };
 

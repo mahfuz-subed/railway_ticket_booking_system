@@ -1,6 +1,10 @@
 # AI Handover — Railway Ticket Booking System (v1)
 
 > **Purpose:** orientation for the next coding agent. Snapshot taken 2026-12-02.
+> **Current status 2026-12-05:** this snapshot is stale. Both packages are
+> scaffolded; auth, the app shell, login/register, the admin dashboard shell,
+> the role-assignment page and its API endpoint exist. See `README.md`,
+> `admin-dashboard.md` and `adr/ADR-010-admin-role-assignment.md`.
 > **This file is not a decision record.** The governing sources are `../AGENTS.md`
 > (rules, wins on conflict) and the documents linked below. Do not duplicate,
 > reinterpret or "improve" those documents from this handover; reference them.
@@ -9,7 +13,7 @@
 
 ## 1. Current stage
 
-**Documentation and minimal repository skeleton only.** No application code, no
+**Status at snapshot time (2026-12-02):** documentation and skeleton only. No application code, no
 business features, no installed packages, no lockfiles, no test files, and no Git
 repository (`git` commands currently fail — not initialized). Roadmap stage SP-0
 has **not started**; no task has been completed through its definition of done.

@@ -64,10 +64,13 @@ without an approved Architecture Decision Record (ADR).
   deployment configuration.
 
 ### Current state of the repository
-**No application code, framework, or dependency exists yet.** No scaffolding
-command has been run and no package has been installed. This document and
-`docs/` are the only artifacts created at kickoff. All stack items above are
-*decisions*, not yet *setup*.
+**Implementation is in progress (synced 2026-12-05).** Both packages are
+scaffolded with lockfiles and installed dependencies. The client has the app
+shell, login/register pages and an admin dashboard with a user-count role table;
+the server has Better Auth, train/availability/payments routes and the
+`/api/v1/admin/users/role` and `/api/v1/admin/users` endpoints. Most v1
+features are still unimplemented.
+The stack table above records the decisions in force.
 
 ---
 
@@ -123,6 +126,12 @@ server/src/
 ├── db/          # connection setup
 └── app.ts       # Express app factory (no listen() here)
 ```
+
+**As implemented (2026-12-05):** current feature modules use four files —
+`<feature>.model.ts` (collection plus document types), `<feature>.service.ts`
+(business rules and collection access), `<feature>.controller.ts` and
+`<feature>.routes.ts`. The `repository.ts` / `types.ts` split above remains the
+planned ceiling, not the shape of the modules in this repository.
 
 - `app.ts` exports the app so Supertest can test it without opening a port.
   Only `server.ts` calls `listen()`.
@@ -347,6 +356,7 @@ Security is not a v1 "later" item. Every change must satisfy these:
 | 13 | `YYYY-MM-DD` journey dates + local `HH:mm` times with Asia/Dhaka metadata; Luxon (ADR-006) | No date shifting; cost is a dual time model and one approved dependency. |
 | 14 | Booking reference `RTB-YYYYMMDD-XXXXXX` with unique index + bounded retry (ADR-007) | Human-readable and collision-safe; no new dependency. |
 | 15 | Single-process, no cache/queue/external integrations in v1 (ADR-008) | Avoids overengineering; future phases need new ADRs and PRD amendments. |
+| 16 | Current server modules use four files: `model`, `service`, `controller`, `routes` (owner instruction 2026-12-05) | Matches the existing `payments`/`train` modules; the `repository`/`types` split in §3.3 and ADR-002 remains unimplemented. |
 
 ---
 
@@ -354,7 +364,7 @@ Security is not a v1 "later" item. Every change must satisfy these:
 
 - Do not implement features in this repository until the relevant docs exist
   and the decisions above are confirmed. At kickoff, only `AGENTS.md` and
-  `docs/` exist — no frameworks initialized, no packages installed.
+  `docs/` existed; both packages are now scaffolded (see §1).
 - Ask when requirements are unclear. Do not guess on scope, API shape, data
   model, or security behavior.
 - Never make a major architectural decision unilaterally: explain the

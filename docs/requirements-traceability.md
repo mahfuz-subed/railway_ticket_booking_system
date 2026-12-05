@@ -1,6 +1,8 @@
 # Requirements Traceability — Railway Ticket Booking System
 
-> **Status: FINAL — approved 2026-12-01. No code written.**
+> **Status: FINAL — approved 2026-12-01; implementation in progress as of
+> 2026-12-05.** This cross-reference is unchanged; see `admin-dashboard.md`
+> and ADR-010 for the documented scope additions.
 > This document cross-references approved IDs from `PRD.md` v1.1,
 > `user-flows.md` v0.3 and `security-and-risk-analysis.md` v0.4 to roadmap
 > epics, tasks and tests. It **does not create, change or duplicate**

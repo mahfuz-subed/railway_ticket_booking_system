@@ -5,9 +5,16 @@ export const client = new MongoClient(
   `mongodb://${process.env.DB_USER}:${process.env.DB_PASS}@ac-iuugcco-shard-00-00.tatme2e.mongodb.net:27017,ac-iuugcco-shard-00-01.tatme2e.mongodb.net:27017,ac-iuugcco-shard-00-02.tatme2e.mongodb.net:27017/?ssl=true&replicaSet=atlas-12qrzu-shard-0&authSource=admin`,
 );
 
+export async function ensureIndexes() {
+  const trains = db.collection("trains");
+  await trains.createIndex({ number: 1 }, { unique: true });
+  await trains.createIndex({ createdBy: 1 });
+}
+
 export async function connectToMongoDB() {
   try {
     await client.connect();
+    await ensureIndexes();
     console.log("You successfully connected to MongoDB!");
     return client;
   } catch (err) {

@@ -1,6 +1,9 @@
 # Implementation Backlog — Railway Ticket Booking System (v1)
 
-> **Status: FINAL — approved 2026-12-01. No code written.**
+> **Status: FINAL — approved 2026-12-01; implementation in progress as of
+> 2026-12-05.** Task IDs below remain stable references. Completed work so far
+> is client/server scaffolding, Better Auth, the app shell and the admin
+> dashboard/role-assignment flow documented in `admin-dashboard.md` and ADR-010.
 > **Revision 2026-12-01:** ADR-005 revised — T-07/T-10/T-12 use the native
 > MongoDB driver and `express-validator` (no Mongoose/Zod).
 > Task IDs T-01…T-48 are stable references from `development-roadmap.md`.
@@ -104,10 +107,12 @@
 
 ## Notes
 
-- No task implements payment, admin/operator roles, inventory mutation,
-  waitlists, notifications, password reset or other future-phase features.
+- No task in this final v1 backlog implements payment, admin/operator roles,
+  inventory mutation, waitlists, notifications, password reset or other
+  future-phase features. The owner-requested UI-only admin dashboard and
+  role-assignment page are tracked separately in `admin-dashboard.md` (2026-12-04).
 - No new infrastructure is introduced: in-memory rate limits, local MongoDB
   replica set, manual backups, no Redis/email/CSP service.
 - Every task's verification uses Vitest, Supertest or React Testing Library.
-- Approved by the owner on 2026-12-01 as **FINAL v1.0**; no code was written and
-  no implementation stage has been started.
+- Approved by the owner on 2026-12-01 as **FINAL v1.0**; implementation began
+  on 2026-12-05. Task IDs remain stable references.

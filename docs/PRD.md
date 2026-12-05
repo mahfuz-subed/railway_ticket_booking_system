@@ -143,13 +143,13 @@ implied and no hard numerical guarantees are made.
 ### 6.1 Constraints
 | ID | Constraint |
 | --- | --- |
-| C-01 | New accounts are passengers only. `operator` and `admin` are role values in the model (ADR-009), but their screens and APIs are not part of this feature; inventory-management UI remains out of scope. Guests have read-only access. |
+| C-01 | New accounts are passengers only. `operator` and `admin` are role values in the model (ADR-009). A UI-only `/dashboard` and role-assignment page are added by `admin-dashboard.md` (2026-12-04); inventory-management UI, admin APIs and protection remain out of scope. Guests have read-only access elsewhere. Server-checked dashboard guards and role-filtered sidebar links are implemented in `role-based-dashboard.md` (ADR-012); real operator tools remain out of scope. |
 | C-02 | No payments, refunds, or financial records. |
-| C-03 | Inventory comes from a developer-maintained seed script. |
+| C-03 | Inventory comes from a developer-maintained seed script. A create-only operator train API is proposed in `train-creation-api.md` (ADR-013); seeded records remain read-only to the app. |
 | C-04 | Local demo scale: a few dozen seeded trains, low concurrency, no deployment SLA or numeric performance commitment. |
-| C-05 | Technology, repository layout, and tooling are fixed by `AGENTS.md` (Next.js + Tailwind client; Node/Express/TypeScript server; MongoDB; REST + JWT; Vitest/Supertest/RTL), except where a documented amendment is approved. |
+| C-05 | Technology, repository layout, and tooling are fixed by `AGENTS.md` (Next.js + Tailwind client; Node/Express/TypeScript server; MongoDB; REST + Better Auth session cookie per ADR-009; Vitest/Supertest/RTL), except where a documented amendment is approved. |
 | C-06 | Scope changes and architectural decisions require written approval before implementation. |
-| C-07 | Authentication uses JWT in an HTTP-only cookie with server-side logout invalidation (D-04). |
+| C-07 | Authentication uses Better Auth sessions in an HTTP-only cookie; role is derived from the server session (ADR-009). |
 | C-08 | Railway schedule timezone is Asia/Dhaka (D-08). |
 
 ### 6.2 Assumptions
@@ -219,7 +219,7 @@ Scenarios are written in Given/When/Then form and trace to requirements.
 ## 8. Out of scope for v1
 
 - Payment processing, fare-calculation engines, refunds, invoices, and financial records.
-- Administrator and station-staff roles; UI or API for managing trains, routes, schedules, fares, or seats.
+- Station-staff roles, and any UI or API for managing trains, routes, schedules, fares, or seats. The UI-only role-assignment dashboard in `admin-dashboard.md` is a documented exception.
 - Waitlists, quotas, RAC, seat maps with visual coach layouts, and seat preference rules beyond class selection.
 - Return journeys, multi-leg/multi-train itineraries, and connections.
 - Co-passenger details, group bookings beyond 6 seats, and booking on behalf of someone else.
@@ -295,4 +295,4 @@ the `AGENTS.md` amendment was applied on the same date.
 - [x] Product assumptions A-01/A-02/A-04/A-05/A-08 confirmed on 2026-11-30 (AMB-09); A-08 sets the origin-stop cancellation cutoff.
 - [ ] Changes requested (none; future changes require a new review).
 
-**Reviewer notes:** UD-07 (extra search/detail fields) remains open. No implementation, package installation, or framework setup has occurred.
+**Reviewer notes:** UD-07 (extra search/detail fields) remains open. The original note said no implementation existed; implementation began on 2026-12-05.

@@ -1,6 +1,10 @@
 # Security and Risk Analysis — Railway Ticket Booking System
 
-> **Status: DRAFT for final approval — not final. No implementation.**
+> **Status: DRAFT for final approval — not final. Implementation in progress as of 2026-12-05.**
+> **Revision 2026-12-05:** implementation has begun. ADR-009 supersedes ADR-003:
+> Better Auth sessions replace the JWT/`tokenVersion` design described below.
+> Auth, session-origin checks and Origin checks on the admin role endpoint are
+> implemented; most other controls remain requirements to build.
 > **Revision 2026-12-01:** ADR-005 revised — `express-validator` replaces Zod;
 > native MongoDB driver replaces Mongoose.
 > SEC-01…SEC-09 are accepted (SEC-02 with clarification). Accepted risks and

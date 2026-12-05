@@ -6,6 +6,16 @@
 > `express-validator`).
 > **Revision 2026-12-04:** ADR-009 adds `operator` and `admin` role values. New
 > accounts remain passengers; role-management screens are a future operation.
+> **Revision 2026-12-05:** an owner-requested scope addition implements an
+> unprotected admin dashboard and one role-assignment endpoint
+> (`admin-dashboard.md`, ADR-010). Inventory CRUD and operator screens remain
+> out of scope.
+> **Revision 2026-12-05 (proposed):** `operator-train-form.md` adds a UI-only
+> train entry form for operators. It collects data and previews it locally; no
+> write API, inventory CRUD or database call is included.
+> **Revision 2026-12-05 (proposed):** ADR-013 adds one create-only write API for
+> trains, recording the session user as `createdBy`. Edit/delete/read-own remain
+> future work; admin override is recorded but not implemented yet.
 > Owner
 > decisions of 2026-11-30 are recorded in §7; the five that added v1 behaviour
 > were incorporated into PRD v1.1 as FR-16…FR-20, BR-17…BR-20 and AC-20…AC-24.
@@ -76,7 +86,7 @@ Grouping proposals only. Phase placement for payments and railway management is 
 - Admin/staff **screens and APIs**; inventory CRUD for trains, routes, stops, schedules, fares, seats. (Role values themselves are already in the model — ADR-009.)
 - Would replace or augment the seed script (FR-14, BR-12). Schedule **editing** belongs here; viewing remains in v1 (AMB-01).
 
-**Currently out of scope:** admin/staff screens and APIs; the `operator` and `admin` role values exist in the model (ADR-009), but no management UI or API is part of the signup/signin feature.
+**Currently out of scope:** inventory CRUD screens/APIs and operator/staff screens. The `operator` and `admin` role values exist in the model (ADR-009); the UI-only dashboard and privileged role-assignment endpoint are the documented exception (ADR-010, `admin-dashboard.md`).
 **Depends on:** Phase 3, as decided by the owner.
 **Decisions still required:** operator/admin permissions, approval workflow for schedule changes, whether edits affect existing bookings, audit history. The role set itself is recorded in PRD §2 and ADR-009.
 
