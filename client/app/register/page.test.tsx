@@ -68,4 +68,19 @@ describe("register page", () => {
 
     expect(mocks.push).toHaveBeenCalledWith("/login")
   })
+
+  it("preserves returnTo on the login link and redirects back to booking", async () => {
+    const returnTo = "/booking?train=T101&origin=DAC&destination=CHT&date=2026-12-10"
+    window.history.replaceState({}, "", `/register?returnTo=${encodeURIComponent(returnTo)}`)
+
+    await submitRegistration()
+
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute(
+      "href",
+      `/login?returnTo=${encodeURIComponent(returnTo)}`
+    )
+    expect(mocks.push).toHaveBeenCalledWith(returnTo)
+
+    window.history.replaceState({}, "", "/")
+  })
 })

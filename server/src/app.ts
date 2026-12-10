@@ -11,6 +11,8 @@ app.use(cors({ origin: clientOrigin, credentials: true }));
 
 app.all("/api/auth/*", toNodeHandler(auth));
 
+app.use(express.urlencoded({ extended: true }));
+
 app.use(express.json());
 
 app.use("/api/v1", router);

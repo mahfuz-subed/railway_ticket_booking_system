@@ -9,6 +9,10 @@ export async function ensureIndexes() {
   const trains = db.collection("trains");
   await trains.createIndex({ number: 1 }, { unique: true });
   await trains.createIndex({ createdBy: 1 });
+
+  const bookings = db.collection("bookings");
+  await bookings.createIndex({ reference: 1 }, { unique: true });
+  await bookings.createIndex({ ownerId: 1, createdAt: -1 });
 }
 
 export async function connectToMongoDB() {

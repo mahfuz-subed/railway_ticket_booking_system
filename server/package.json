@@ -25,7 +25,8 @@
     "helmet": "7.1.0",
     "jsonwebtoken": "9.0.2",
     "luxon": "3.5.0",
-    "mongodb": "^6.10.0"
+    "mongodb": "^6.10.0",
+    "sslcommerz-lts": "^1.2.0"
   },
   "devDependencies": {
     "@types/cookie-parser": "1.4.8",

@@ -12,6 +12,14 @@ export interface AdminUserDocument {
   createdAt: Date;
 }
 
+/** Public booking-status counts for the admin overview. */
+export type BookingStatusSummary = {
+  totalBookings: number;
+  unpaid: number;
+  paid: number;
+  cancelled: number;
+};
+
 /** Public row returned by the admin user list; never includes _id. */
 export type AdminUserListItem = {
   email: string;

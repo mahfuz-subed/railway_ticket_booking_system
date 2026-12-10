@@ -106,3 +106,61 @@ The role is never taken from the form or from browser storage.
 5. Final doc sync and full verification.
 
 All five steps are complete, including final verification.
+
+## 9. Header dashboard link (implemented 2026-12-09)
+
+Owner decision 2026-12-09: `client/components/site-header.tsx` now has one
+**Dashboard** link for authenticated users, pointing to `/dashboard`. The same
+`links` array feeds the desktop and mobile navigation, so both got it without
+a second edit.
+
+- This is a navigation convenience, **not** an access change. `/dashboard`
+  stays guarded by `requireRole(ALL_ROLES)` and role-specific pages keep their
+  own guards (§3). Hiding or showing a link never grants access.
+- The link targets the role-aware overview (§2), not a role-specific
+  destination. Each role already sees its own heading and card there.
+- Guests keep only Search and Log in.
+- Verification (2026-12-09): the RTL test checks the link for a signed-in
+  user, its absence for a guest, and its presence in the mobile menu; in
+  `client/`, `typecheck` is clean, the full `test` run passes (23 files, 89
+  tests) and `build` succeeds.
+
+## 10. Train tickets action (implemented 2026-12-09)
+
+Owner request 2026-12-09: the operator-only trains page now has one new
+**Tickets** action per sample train, linking to
+`/dashboard/trains/{number}/tickets` (for example
+`/dashboard/trains/T101/tickets`). A dynamic route segment carries the chosen
+train without a query parameter.
+
+- The destination is an operator-only Server Component at
+  `client/app/dashboard/trains/[number]/tickets/page.tsx`. It awaits `params`,
+  keeps a `requireRole(["operator"])` guard, and renders only a heading and a
+  short "coming soon" placeholder. No data loading, API call, table or
+  cancellation.
+- The existing disabled View/Edit/Delete buttons on `/dashboard/trains` are
+  unchanged. This adds one link; it does not implement train detail, update or
+  delete.
+- No API contract, data model, security rule or dependency change.
+- Verification (2026-12-09): the RTL test checks the Tickets links and their
+  hrefs; a small test checks that the placeholder page requires the operator
+  role; in `client/`, `typecheck` is clean, the full `test` run passes (24
+  files, 90 tests) and `build` succeeds.
+
+## 11. Train tickets data display (implemented 2026-12-09)
+
+The tickets page at `/dashboard/trains/[number]/tickets` displays that train's
+bookings using the staff endpoint API-B05 (`train-bookings-api.md`). Its guard
+is `requireRole(["operator", "admin"])` to match the API; the trains list
+itself stays operator-only.
+
+- The client uses a dedicated `loadTrainBookings` helper in
+  `client/api/bookings.ts` with the session cookie forwarded from
+  `next/headers`. The page renders a table (Reference, Journey date, Class,
+  Seats, Status), an empty state when there are no bookings, and a readable
+  error when loading fails.
+- No aggregation or other collections are read. The route and the Tickets link
+  added in §10 are unchanged.
+- Verification (2026-12-09): RTL tests cover the staff guard, the table, the
+  empty state and the error state; 94 client and 67 server tests pass, with
+  `typecheck` and `build` clean in both packages.

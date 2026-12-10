@@ -2,11 +2,15 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState, type FormEvent } from "react"
+import { useState, useSyncExternalStore, type FormEvent } from "react"
 
 import { getSessionRole, register } from "@/api/auth"
 import { clearSeatDraft, readDraftReturnTo } from "@/lib/draft"
-import { destinationForRole } from "@/lib/role-destination"
+import { destinationForRole, readSafeReturnTo } from "@/lib/role-destination"
+
+const subscribeNoop = () => () => {}
+const getReturnToSnapshot = () => readSafeReturnTo(window.location.search)
+const getReturnToServerSnapshot = () => null
 
 type FieldErrors = {
   name?: string
@@ -18,6 +22,11 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function RegisterPage() {
   const router = useRouter()
+  const queryReturnTo = useSyncExternalStore(
+    subscribeNoop,
+    getReturnToSnapshot,
+    getReturnToServerSnapshot
+  )
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -46,7 +55,8 @@ export default function RegisterPage() {
         return
       }
       const role = await getSessionRole()
-      const returnTo = readDraftReturnTo()
+      const returnTo =
+        readSafeReturnTo(window.location.search) ?? readDraftReturnTo()
       clearSeatDraft()
       router.push(destinationForRole(role, returnTo))
     } catch {
@@ -204,7 +214,11 @@ export default function RegisterPage() {
       <p className="mt-6 text-sm text-rail-muted">
         Already have an account?{" "}
         <Link
-          href="/login"
+          href={
+            queryReturnTo
+              ? `/login?returnTo=${encodeURIComponent(queryReturnTo)}`
+              : "/login"
+          }
           className="font-semibold text-rail-navy underline underline-offset-4"
         >
           Log in

@@ -1,5 +1,7 @@
+import { cookies } from "next/headers"
 import Link from "next/link"
 
+import { loadAdminSummary } from "@/api/admin"
 import { ALL_ROLES, requireRole, type UserRole } from "@/lib/server-auth"
 
 type OverviewLink = {
@@ -58,6 +60,11 @@ export default async function Page() {
   const { role } = await requireRole(ALL_ROLES)
   const overview = overviews[role]
 
+  const summary =
+    role === "admin"
+      ? await loadAdminSummary((await cookies()).toString())
+      : null
+
   return (
     <div className="space-y-6">
       <header>
@@ -71,6 +78,31 @@ export default async function Page() {
           {overview.description}
         </p>
       </header>
+
+      {summary === null ? null : !summary.ok ? (
+        <p role="alert" className="text-sm text-rail-danger">
+          Could not load the booking summary.
+        </p>
+      ) : (
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            { label: "Total bookings", value: summary.data.totalBookings },
+            { label: "Unpaid", value: summary.data.unpaid },
+            { label: "Paid", value: summary.data.paid },
+            { label: "Cancelled", value: summary.data.cancelled },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-lg border border-rail-border bg-rail-surface p-4"
+            >
+              <dt className="text-xs text-rail-muted">{stat.label}</dt>
+              <dd className="mt-1 text-2xl font-semibold text-rail-ink">
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {overview.links.map((link) => (

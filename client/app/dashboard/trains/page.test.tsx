@@ -38,5 +38,12 @@ describe("operator trains page", () => {
     expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(5)
     expect(screen.getAllByRole("button", { name: "Delete" })).toHaveLength(5)
     expect(screen.getAllByRole("button", { name: "View" })[0]).toBeDisabled()
+
+    const ticketsLinks = screen.getAllByRole("link", { name: "Tickets" })
+    expect(ticketsLinks).toHaveLength(5)
+    expect(ticketsLinks[0]).toHaveAttribute(
+      "href",
+      "/dashboard/trains/T101/tickets"
+    )
   })
 })

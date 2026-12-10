@@ -48,7 +48,22 @@ const listUsers = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+const getSummary = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const actor = await authSession.getSessionActor(req);
+    if (!actor) {
+      throw new AdminError(401, "AUTH_REQUIRED", "Please log in to continue.");
+    }
+
+    const data = await adminService.loadBookingSummary(actor.role);
+    res.json({ data, meta: { requestId: randomUUID() } });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   changeRole,
   listUsers,
+  getSummary,
 };

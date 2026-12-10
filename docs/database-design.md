@@ -259,7 +259,7 @@ from `seat_reservations` (§6).
 | `class` | enum("AC","NON_AC") | Yes | Must match all booked seats. |
 | `seatIds` | array of ObjectId (ref `seats`) | Yes | Length 1–6 (BR-02), all unique, all same class (server check). |
 | `fareBdtMinor` | int32 | Yes | Server-derived snapshot from `trains.classes` (BR-05/BR-17); informational only. |
-| `status` | enum("confirmed","cancelled") | Yes | Default `confirmed`; only these two values in v1 (BR-10). |
+| `status` | enum("unpaid","paid","cancelled") | Yes | Single status: `unpaid` at creation, `paid` after a validated payment, `cancelled` on cancellation. No separate payment status (amended 2026-12-07, BR-10). |
 | `createdAt`, `updatedAt` | Date (UTC) | Yes | Audit. |
 | `cancelledAt` | Date (UTC) | No | Set when cancellation succeeds (BR-08). |
 
@@ -332,9 +332,10 @@ holds — ADR-004); reservations are created and deleted only inside transaction
 
 **Indexes (proposed):** `{ bookingId: 1 }` unique if one-to-one; `{ providerReference: 1 }` unique; `{ status: 1 }`.
 **Consistency questions (DD-05):** single source of truth for payment state
-(payment doc vs denormalized `bookings.paymentStatus`); status values beyond
-BR-10; idempotency on charge/retry; what happens to reservations when a payment
-fails; refunds on cancellation. **No v1 endpoint, field, or status exists for this.**
+(a future payment doc vs the existing `bookings.status = "paid"`); status values
+beyond BR-10; idempotency on charge/retry; what happens to reservations when a
+payment fails; refunds on cancellation. **No `payments` document or v1 payment
+endpoint is implemented.**
 
 ### 5.2 `routes`, `schedules`, `coaches` — Phase 4, unapproved
 Confirmed (DD-01/DD-02): these remain **embedded or absent in v1**.
@@ -415,16 +416,19 @@ explicit owner approval.
 
 ## 9. Payment status consistency (future only)
 
-Out of v1 (BR-11/C-02). Confirmed 2026-11-30 (DD-05): **no payment fields, status values or endpoints in v1**; the collection sketch below remains an unapproved Phase 3 placeholder. If Phase 3 is later approved, the model must answer:
+Out of v1 (BR-11/C-02). Confirmed 2026-11-30 (DD-05): **no payment fields, status values or endpoints in v1**; the collection sketch below remains an unapproved Phase 3 placeholder. Amended 2026-12-06: the booking-side status `unpaid` is now allowed at creation so a booking can be saved before payment exists (`booking-unpaid-api.md`). This adds no payment field or endpoint and leaves the questions below open. If Phase 3 is later approved, the model must answer:
 - Is `payments.status` authoritative, or is payment state denormalized onto
   `bookings`? Two sources of truth would drift.
-- Does `bookings.status` gain values such as `awaiting_payment`? BR-10 currently
-  allows only `confirmed`/`cancelled`.
+- Does `bookings.status` gain values such as `awaiting_payment`? BR-10 now
+  uses the single `status` field (`unpaid`/`paid`/`cancelled`);
+  payment-specific statuses remain undecided.
 - How is a charge made idempotent (provider reference + idempotency key)?
 - On cancellation, is a refund requested before or after releasing seats?
 - Does a failed payment release or hold reservations?
 
-No field, index, endpoint or status for payments is created in v1.
+Amended 2026-12-07: a validated payment sets `bookings.status = "paid"`. There
+is no `paymentStatus` field and no `payments` collection document; the
+questions above remain open.
 
 ---
 

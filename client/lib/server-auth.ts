@@ -40,7 +40,7 @@ const serverUrl = (
   .replace(/\/+$/, "")
   .replace(/\/api\/?$/, "")
 
-async function readSession(): Promise<SessionInfo | null> {
+export async function readSession(): Promise<SessionInfo | null> {
   const cookieStore = await cookies()
 
   let response: Response

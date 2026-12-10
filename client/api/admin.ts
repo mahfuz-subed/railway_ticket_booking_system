@@ -15,6 +15,17 @@ export type AdminUserListResult =
   | { ok: true; data: AdminUser[]; count: number }
   | { ok: false; code: string; message: string }
 
+export type BookingStatusSummary = {
+  totalBookings: number
+  unpaid: number
+  paid: number
+  cancelled: number
+}
+
+export type AdminSummaryResult =
+  | { ok: true; data: BookingStatusSummary }
+  | { ok: false; code: string; message: string }
+
 function isUserRole(value: string): value is UserRole {
   return value === "passenger" || value === "operator" || value === "admin"
 }
@@ -201,4 +212,70 @@ export async function listUsers(): Promise<AdminUserListResult> {
   }
 
   return { ok: true, data: parsed.users, count: parsed.count }
+}
+
+function parseAdminSummary(payload: unknown): BookingStatusSummary | null {
+  if (typeof payload !== "object" || payload === null || !("data" in payload)) {
+    return null
+  }
+
+  const data = payload.data
+  if (typeof data !== "object" || data === null) {
+    return null
+  }
+
+  const record = data as Record<string, unknown>
+  const fields = ["totalBookings", "unpaid", "paid", "cancelled"] as const
+  for (const field of fields) {
+    if (typeof record[field] !== "number") {
+      return null
+    }
+  }
+
+  return {
+    totalBookings: record.totalBookings as number,
+    unpaid: record.unpaid as number,
+    paid: record.paid as number,
+    cancelled: record.cancelled as number,
+  }
+}
+
+export async function loadAdminSummary(
+  cookieHeader: string
+): Promise<AdminSummaryResult> {
+  let response: Response
+
+  try {
+    response = await fetch(`${apiUrl}/admin/users/summary`, {
+      headers: { cookie: cookieHeader },
+      cache: "no-store",
+    })
+  } catch {
+    return {
+      ok: false,
+      code: "NETWORK_ERROR",
+      message: "Could not reach the server. Try again.",
+    }
+  }
+
+  const payload: unknown = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const { code, message } = parseError(
+      payload,
+      "Could not load the dashboard summary. Try again."
+    )
+    return { ok: false, code, message }
+  }
+
+  const data = parseAdminSummary(payload)
+  if (!data) {
+    return {
+      ok: false,
+      code: "BAD_RESPONSE",
+      message: "The server sent an unexpected response.",
+    }
+  }
+
+  return { ok: true, data }
 }

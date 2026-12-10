@@ -1,6 +1,6 @@
 # REST API Specification — Railway Ticket Booking System
 
-> **Status: FINAL — approved 2026-12-01. Auth section revised 2026-12-04; admin role endpoint added 2026-12-04 (ADR-010 accepted); train creation endpoint added 2026-12-05 (ADR-013).**
+> **Status: FINAL — approved 2026-12-01. Auth section revised 2026-12-04; admin role endpoint added 2026-12-04 (ADR-010 accepted); train creation endpoint added 2026-12-05 (ADR-013); booking save-only slice added 2026-12-06 (`booking-unpaid-api.md`).**
 > Derived from `PRD.md` v1.1 (FINAL), `architecture.md` v1.0 (FINAL),
 > `database-design.md` v1.0 (FINAL), ADR-009 and accepted
 > ADR-004/005/006/007/008. ADR-003 is superseded by ADR-009.
@@ -26,6 +26,7 @@ replaces Zod)
 | Auth | API-A04 | `GET /api/auth/get-session` | Session lookup | FR-02, FR-20 |
 | Admin | API-ADM01 | `PATCH /api/v1/admin/users/role` | Admin (session) | ADR-009, ADR-010 |
 | Admin | API-ADM02 | `GET /api/v1/admin/users` | Admin (session) | ADR-011 |
+| Admin | API-ADM03 | `GET /api/v1/admin/users/summary` | Admin (session) | Owner request 2026-12-10 |
 | Train | API-T01 | `GET /api/trains?origin=&destination=&date=` | Public (Guest) | FR-04, FR-05, FR-17 |
 | Train | API-T02 | `GET /api/trains/{trainNumber}` | Public (Guest) | FR-06 |
 | Train | API-T03 | `POST /api/v1/trains` | Operator / Admin (session) | ADR-013 |
@@ -256,6 +257,21 @@ Contract rules:
   `500`.
 - **Trace:** ADR-009, ADR-011, `admin-users-table.md`.
 
+### API-ADM03 — Booking status summary
+
+> **Implemented 2026-12-10:** `GET /api/v1/admin/users/summary` returns booking
+> counts by status from a two-stage aggregation over `bookings`. Server-only;
+> the admin overview is not wired yet. See `admin-dashboard-summary.md`.
+
+- **Method / URL:** `GET /api/v1/admin/users/summary` (`openapi.yaml` uses
+  `/v1/admin/users/summary` because its `servers.url` is `/api`).
+- **Auth:** session required; session-derived role must be `admin`.
+- **Response `200`:** `{ "data": { "totalBookings": 6, "unpaid": 3, "paid": 2,
+  "cancelled": 1 }, "meta": { "requestId": "01J..." } }`. Empty collection →
+  all zeros.
+- **Errors:** `401 AUTH_REQUIRED`, `403 ROLE_FORBIDDEN`, `500`.
+- **Trace:** owner request 2026-12-10, `admin-dashboard-summary.md`.
+
 ---
 
 ## 4. Train module
@@ -430,7 +446,17 @@ Contract rules:
 ## 6. Booking module
 
 ### API-B01 — Create booking
-- **Method / URL:** `POST /api/bookings`
+
+> **Current implementation (2026-12-06):** only the save-only slice is live, at
+> `POST /api/v1/bookings`. It stores one booking document with `status:
+> "unpaid"`; no seat reservations, fare derivation, future-departure check or
+> MongoDB transaction are performed yet. Its response data is
+> `{ reference, status, trainNumber, journeyDate, class, seatNumbers, createdAt,
+> updatedAt }` inside `{ data, meta: { requestId } }`, with a `Location` header.
+> See `booking-unpaid-api.md`. The full contract below is the target design and
+> is not yet implemented.
+
+- **Method / URL:** `POST /api/bookings` (target); `POST /api/v1/bookings` (current)
 - **Purpose:** reserve 1–6 seats atomically and return a reference
   (FR-08/09/15).
 - **Auth:** Passenger (cookie required). Origin check applies.
@@ -468,7 +494,7 @@ Contract rules:
 {
   "data": {
     "reference": "RTB-20261210-ABC123",
-    "status": "confirmed",
+    "status": "paid",
     "trainNumber": "T101",
     "journeyDate": "2026-12-10",
     "class": "AC",
@@ -486,7 +512,13 @@ Contract rules:
 - **Trace:** AC-07, AC-08, AC-09, AC-17, AC-23, AC-24.
 
 ### API-B02 — List my bookings
-- **Method / URL:** `GET /api/bookings`
+
+> **Current implementation (2026-12-08):** `GET /api/v1/bookings` returns the
+> authenticated passenger's own bookings, filtered by the session's `ownerId`
+> and sorted by `createdAt` descending. `meta.count` is included; an empty
+> list is `200` with `count: 0`. See `booking-list-api.md`.
+
+- **Method / URL:** `GET /api/bookings` (target); `GET /api/v1/bookings` (current)
 - **Purpose:** list the authenticated passenger's bookings (FR-10).
 - **Auth:** Passenger; results filtered by `ownerId` server-side (BR-07).
 - **Parameters:** none in v1 (no pagination/filtering).
@@ -496,7 +528,14 @@ Contract rules:
 - **Trace:** AC-10, AC-16.
 
 ### API-B03 — Booking detail
-- **Method / URL:** `GET /api/bookings/{reference}`
+
+> **Current implementation (2026-12-06):** `GET /api/v1/bookings/{reference}`
+> returns the same public data shape as the save endpoint, with `status:
+> "unpaid"`, and enforces ownership with a `{ reference, ownerId }` lookup.
+> Foreign/unknown references return `404`. See `booking-detail-api.md`. Listing
+> and cancellation remain unimplemented.
+
+- **Method / URL:** `GET /api/bookings/{reference}` (target); `GET /api/v1/bookings/{reference}` (current)
 - **Purpose:** full detail of one own booking (FR-11).
 - **Auth:** Passenger and owner only.
 - **Path parameter:** `reference` matching `^RTB-\d{8}-[A-Z2-9]{6}$`.
@@ -539,6 +578,24 @@ Contract rules:
 - **Trace:** AC-11, AC-12, AC-22. **No refund is issued** (BR-11); payment
   verification is out of v1 (§9).
 
+### API-B05 — List a train's bookings (staff)
+
+> **Current implementation (2026-12-09):** `GET /api/v1/bookings/train/{trainNumber}`
+> returns bookings whose `trainNumber` matches, newest first, using only the
+> `bookings` collection. Operator or admin session required; no aggregation,
+> train lookup or passenger data. See `train-bookings-api.md`.
+
+- **Method / URL:** `GET /api/v1/bookings/train/{trainNumber}`
+- **Purpose:** staff view of tickets for one train (owner-requested 2026-12-09).
+- **Auth:** operator or admin; passenger → `403`, guest → `401`.
+- **Path parameter:** `trainNumber` matching the existing train-number rule;
+  malformed value → `422`.
+- **Response `200`:** `{ data: [booking...], meta: { count, requestId } }`,
+  same public booking shape as API-B01, sorted by `createdAt` descending.
+  No bookings → `200` with `data: []` and `count: 0`.
+- **Errors:** `401 …`, `403 ROLE_FORBIDDEN`, `422 VALIDATION_FAILED`, `500`.
+- **Trace:** owner request; no original FR/AC id.
+
 ---
 
 ## 7. Worked concurrency and failure examples
@@ -569,10 +626,20 @@ Contract rules:
 
 ## 9. FUTURE — NOT IN v1: payment verification
 
-This section is a design placeholder only. **No payment endpoint appears in
-`openapi.yaml`; no field, status or collection exists in v1** (BR-11, C-02,
-DD-05, ADR-008). Phase 3 requires a PRD amendment and a new ADR before any of
-this is specified or implemented.
+This section is a design placeholder only. Phase 3 requires a PRD amendment and
+a new ADR before a full payment model is specified.
+
+> **2026-12-07 implementation note:** a small owner-approved payment slice now
+> exists: `POST /api/v1/payments/init`, `POST /api/v1/payments/success`
+> (browser callback) and `POST /api/v1/payments/ipn` (provider callback). They
+> validate with SSLCommerz and set the single `bookings.status = "paid"`. No
+> `payments` collection, amount re-check or refund is added by this slice.
+>
+> **Implemented 2026-12-09:** `GET /api/v1/payments/agg` is a staff-only
+> aggregation over `bookings` (`status: "paid"`, `seatCount` derived from
+> `seatNumbers`) returning `{ data, meta }`. It previously matched the unused
+> `succeeded` status and returned an empty array. Verified with 11 payments
+> tests and a clean server build. See `payment-page-plan.md`.
 
 Candidate shape (unapproved, for discussion):
 
@@ -585,8 +652,9 @@ Candidate shape (unapproved, for discussion):
 Unresolved consistency questions (from `database-design.md` §9):
 1. Is `payments.status` authoritative, or is payment state denormalized onto
    `bookings`? Two sources of truth would drift.
-2. BR-10 currently permits only `confirmed`/`cancelled`; a payment-aware flow
-   needs statuses such as `awaiting_payment`/`refunded` — PRD amendment required.
+2. BR-10 now uses the single `status` field (`unpaid`/`paid`/`cancelled`);
+   payment-specific statuses such as `awaiting_payment`/`refunded` remain a
+   future decision.
 3. How is verification idempotent when a provider calls back twice?
 4. On a failed payment, are reservations released or held?
 5. On cancellation, is a refund requested before or after seats are released?

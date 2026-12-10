@@ -38,6 +38,8 @@ const validateRoleChange = (req: Request, res: Response, next: NextFunction) => 
   });
 };
 
+adminRouter.get("/summary", adminController.getSummary);
+
 adminRouter.get("/", adminController.listUsers);
 
 adminRouter.patch(

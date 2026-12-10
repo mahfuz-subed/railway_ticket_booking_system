@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { changeUserRole, listUsers } from "./admin"
+import { changeUserRole, listUsers, loadAdminSummary } from "./admin"
 
 function stubFetch(response: { ok: boolean; payload: unknown }) {
   const mock = vi.fn().mockResolvedValue({
@@ -155,6 +155,61 @@ describe("admin user list client", () => {
     })
 
     const result = await listUsers()
+
+    expect(result).toMatchObject({ ok: false, code: "BAD_RESPONSE" })
+  })
+})
+
+describe("admin summary client", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("forwards the session cookie and validates the counts", async () => {
+    const fetchMock = stubFetch({
+      ok: true,
+      payload: {
+        data: { totalBookings: 6, unpaid: 3, paid: 2, cancelled: 1 },
+        meta: { requestId: "req-1" },
+      },
+    })
+
+    const result = await loadAdminSummary("cookie=abc")
+
+    expect(result).toEqual({
+      ok: true,
+      data: { totalBookings: 6, unpaid: 3, paid: 2, cancelled: 1 },
+    })
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/v1/admin/users/summary"),
+      expect.objectContaining({
+        headers: { cookie: "cookie=abc" },
+        cache: "no-store",
+      })
+    )
+  })
+
+  it("returns the server error for a non-admin", async () => {
+    stubFetch({
+      ok: false,
+      payload: {
+        error: { code: "ROLE_FORBIDDEN", message: "Only an admin can view the summary." },
+      },
+    })
+
+    const result = await loadAdminSummary("cookie=abc")
+
+    expect(result).toEqual({
+      ok: false,
+      code: "ROLE_FORBIDDEN",
+      message: "Only an admin can view the summary.",
+    })
+  })
+
+  it("rejects a malformed summary", async () => {
+    stubFetch({ ok: true, payload: { data: { totalBookings: "6" } } })
+
+    const result = await loadAdminSummary("cookie=abc")
 
     expect(result).toMatchObject({ ok: false, code: "BAD_RESPONSE" })
   })

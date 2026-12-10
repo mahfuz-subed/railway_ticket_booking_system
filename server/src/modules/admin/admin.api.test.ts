@@ -9,6 +9,8 @@ const mocks = vi.hoisted(() => ({
   updateOne: vi.fn(),
   find: vi.fn(),
   toArray: vi.fn(),
+  aggregate: vi.fn(),
+  aggregateToArray: vi.fn(),
 }));
 
 vi.mock("../auth/session.ts", () => ({
@@ -24,6 +26,14 @@ vi.mock("./admin.model.ts", async (importOriginal) => {
       updateOne: mocks.updateOne,
       find: mocks.find,
     },
+  };
+});
+
+vi.mock("../booking/booking.model.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../booking/booking.model.ts")>();
+  return {
+    ...actual,
+    bookingsCollection: { aggregate: mocks.aggregate },
   };
 });
 
@@ -47,7 +57,11 @@ beforeEach(() => {
   mocks.updateOne.mockReset();
   mocks.find.mockReset();
   mocks.toArray.mockReset();
+  mocks.aggregate.mockReset();
+  mocks.aggregateToArray.mockReset();
   mocks.find.mockReturnValue({ toArray: mocks.toArray });
+  mocks.aggregate.mockReturnValue({ toArray: mocks.aggregateToArray });
+  mocks.aggregateToArray.mockResolvedValue([]);
 
   mocks.getSessionActor.mockResolvedValue({ email: "admin@example.com", role: "admin" });
   mocks.findOne.mockResolvedValue({
@@ -203,5 +217,74 @@ describe("admin user list endpoint", () => {
     expect(response.status).toBe(403);
     expect(response.body.error.code).toBe("ROLE_FORBIDDEN");
     expect(mocks.find).not.toHaveBeenCalled();
+  });
+});
+
+describe("admin booking summary endpoint", () => {
+  it("returns booking counts by status for an admin", async () => {
+    mocks.aggregateToArray.mockResolvedValue([
+      {
+        _id: null,
+        total: 6,
+        statuses: [
+          { status: "unpaid", count: 3 },
+          { status: "paid", count: 2 },
+          { status: "cancelled", count: 1 },
+        ],
+      },
+    ]);
+
+    const response = await request(app).get("/api/v1/admin/users/summary");
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual({
+      totalBookings: 6,
+      unpaid: 3,
+      paid: 2,
+      cancelled: 1,
+    });
+    expect(typeof response.body.meta.requestId).toBe("string");
+    expect(mocks.aggregate).toHaveBeenCalledWith([
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: "$count" },
+          statuses: { $push: { status: "$_id", count: "$count" } },
+        },
+      },
+    ]);
+  });
+
+  it("returns zeros when there are no bookings", async () => {
+    const response = await request(app).get("/api/v1/admin/users/summary");
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual({
+      totalBookings: 0,
+      unpaid: 0,
+      paid: 0,
+      cancelled: 0,
+    });
+  });
+
+  it("returns 401 without a session", async () => {
+    mocks.getSessionActor.mockResolvedValue(null);
+
+    const response = await request(app).get("/api/v1/admin/users/summary");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("AUTH_REQUIRED");
+    expect(mocks.aggregate).not.toHaveBeenCalled();
+  });
+
+  it("returns 403 for a non-admin", async () => {
+    mocks.getSessionActor.mockResolvedValue({ email: "op@example.com", role: "operator" });
+
+    const response = await request(app).get("/api/v1/admin/users/summary");
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("ROLE_FORBIDDEN");
+    expect(mocks.aggregate).not.toHaveBeenCalled();
   });
 });

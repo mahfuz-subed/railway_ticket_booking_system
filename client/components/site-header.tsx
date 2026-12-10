@@ -54,6 +54,7 @@ export function SiteHeader() {
   const links = isAuthenticated
     ? [
         { href: "/", label: "Search" },
+        { href: "/dashboard", label: "Dashboard" },
         { href: "/bookings", label: "My Bookings" },
       ]
     : [

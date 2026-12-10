@@ -29,9 +29,17 @@ generate them all at once or fill them with placeholders.
 | `ui-ux-plan.md` | Final (v1.0) | Sitemap, page inventory, navigation, dashboards, ASCII + Mermaid wireframes, component inventory, design system, responsive/a11y and state rules. |
 | `admin-dashboard.md` | Accepted scope amendment (2026-12-04) | Written spec for the UI-only `/dashboard` layout and `/dashboard/roles` page; the two-page exception to the plan's future-only admin screens. |
 | `admin-users-table.md` | Accepted plan (2026-12-05) | Owner-requested replacement of the role form with user counts and a per-row role table; implementation follows one operation at a time. |
-| `role-based-dashboard.md` | Implemented (2026-12-05) | Role-filtered sidebar, server-checked route guards and an operator placeholder; full checks green apart from pre-existing client lint errors. |
+| `admin-dashboard-summary.md` | Implemented (2026-12-10) | Admin-only booking status counts; `/dashboard` fetches and displays them for admins. |
+| `role-based-dashboard.md` | Implemented (2026-12-05; header link, tickets action and data display 2026-12-09) | Role-filtered sidebar, guards, header Dashboard link, and Tickets action showing that train's bookings. |
 | `operator-train-form.md` | Implemented (2026-12-05) | Operator-only, UI-only train creation form with a timetable-style stops editor; no database call yet. |
 | `train-creation-api.md` | Proposed (2026-12-05) | Save-a-train endpoint with server-derived creator id and taka→paisa conversion; ADR-013. |
+| `booking-unpaid-api.md` | Accepted amendment (2026-12-06) | Backend-only booking save endpoint with `status: "unpaid"`; first slice of API-B01. |
+| `booking-client-wiring.md` | Accepted plan (2026-12-06) | Booking form calls the save API; temporary auto-numbered seats, passenger details not saved yet. |
+| `booking-detail-api.md` | Accepted (2026-12-06) | Owner-only GET booking detail by reference; 404 masking; prerequisite for the payment review page. |
+| `booking-list-api.md` | Accepted plan (2026-12-08) | Passenger-only GET `/api/v1/bookings` filtered by session ownerId, newest first; needed by the `/bookings` page. |
+| `train-bookings-api.md` | Implemented (2026-12-09) | Operator/admin GET `/api/v1/bookings/train/{trainNumber}` from the bookings collection only; no aggregation yet. |
+| `payment-page-plan.md` | Accepted scope amendment (2026-12-06); agg endpoint fixed 2026-12-09 | UI-only payment review page and Pay Now placeholder; staff-only `/payments/agg` now returns paid bookings with a seat count. |
+| `my-bookings-page.md` | Implemented (2026-12-08) | Passenger-only `/bookings` page; fetches and displays the user's bookings in a table; detail/cancel deferred. |
 | `security-and-risk-analysis.md` | Draft — all SEC decisions accepted, pending finalization | Threat model, permission matrix, risk register, mitigations, critical release controls and security test checklist. |
 | `development-roadmap.md` | Final (v1.0) | Implementation-ready v1 roadmap: epics, task map, order, sprints, milestones, verification and open items. |
 | `requirements-traceability.md` | Final (v1.0) | FR/user story/AC → epic/task/test cross-reference; no requirement changes. |

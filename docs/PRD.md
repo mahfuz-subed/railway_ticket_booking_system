@@ -124,7 +124,7 @@ implied and no hard numerical guarantees are made.
 | BR-07 | A passenger can only read or cancel bookings they own. Ownership is checked on the server for every request. |
 | BR-08 | **All-or-nothing cancellation.** Cancellation applies to the entire booking, never to individual seats. It is allowed only before departure and releases all seats in one atomic operation (D-02). |
 | BR-09 | A seat conflict returns a structured `409` response with no partial booking; the client refreshes availability. |
-| BR-10 | Booking status values in v1 are `confirmed` and `cancelled` only; other statuses (waitlist, refunded, no-show) are out of scope. |
+| BR-10 | A booking has one status field: `unpaid` (at creation), `paid` (after a validated payment) or `cancelled`. There is no separate payment status. Other statuses (waitlist, refunded, no-show) are out of scope. Amended 2026-12-07. |
 | BR-11 | No money is collected, calculated at checkout, refunded, or recorded. Displayed fares are informational. |
 | BR-12 | Train/stop/seat inventory is read-only through the API; it changes only via the seed process. |
 | BR-13 | **Access boundary.** Read-only train information (search, details, schedules, fares, availability) is public to Guests. Creating, listing, viewing, and cancelling bookings require an authenticated Passenger and are subject to BR-07. |

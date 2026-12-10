@@ -1,7 +1,10 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
 
+import { BookingForm } from "@/components/site/booking-form"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { readSession } from "@/lib/server-auth"
 
 type BookingPageProps = {
   searchParams?: Promise<{
@@ -12,8 +15,37 @@ type BookingPageProps = {
   }>
 }
 
+function buildBookingUrl(params: {
+  train?: string
+  origin?: string
+  destination?: string
+  date?: string
+}): string {
+  const query = new URLSearchParams()
+  if (params.train) {
+    query.set("train", params.train)
+  }
+  if (params.origin) {
+    query.set("origin", params.origin)
+  }
+  if (params.destination) {
+    query.set("destination", params.destination)
+  }
+  if (params.date) {
+    query.set("date", params.date)
+  }
+  const serialized = query.toString()
+  return serialized ? `/booking?${serialized}` : "/booking"
+}
+
 export default async function Page({ searchParams }: BookingPageProps) {
   const resolved = searchParams ? await searchParams : {}
+
+  const session = await readSession()
+  if (!session) {
+    const returnTo = buildBookingUrl(resolved)
+    redirect(`/login?returnTo=${encodeURIComponent(returnTo)}`)
+  }
 
   const backParams = new URLSearchParams()
   if (resolved.origin) {
@@ -60,9 +92,15 @@ export default async function Page({ searchParams }: BookingPageProps) {
               {resolved.date ? ` · Journey date: ${resolved.date}` : ""}
             </p>
           ) : null}
-          <p>Seat selection and booking submission will be added here next.</p>
         </CardContent>
       </Card>
+
+      <BookingForm
+        trainNumber={resolved.train}
+        origin={resolved.origin}
+        destination={resolved.destination}
+        date={resolved.date}
+      />
     </main>
   )
 }

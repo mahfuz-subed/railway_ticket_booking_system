@@ -191,7 +191,7 @@ Detailed schema belongs in `data-model.md` (planned). High-level shape:
 - `user` — Better Auth managed: email (unique), role (`passenger`/`operator`/`admin`); credentials live in the `account` collection.
 - `trains` — identity, fare per class, embedded ordered stops with local times.
 - `seats` — train/class/number; read-only inventory.
-- `bookings` — owner, train, journey date (calendar date), class, seat numbers, status (`confirmed`/`cancelled`), fare snapshot, reference (unique), audit timestamps.
+- `bookings` — owner, train, journey date (calendar date), class, seat numbers, single status (`unpaid` at creation, `paid` after validated payment, or `cancelled`), fare snapshot (deferred by the save-only slice), reference (unique), audit timestamps.
 - `seat_reservations` — one document per reserved seat with `(trainId, journeyDate, seatId)` unique; deleted on cancellation to release seats (ADR-004, accepted).
 
 Indexes: unique on `users.email`, unique on `bookings.reference`, unique on `seat_reservations.(trainId, journeyDate, seatId)`, plus an index supporting train search by origin/destination/date.

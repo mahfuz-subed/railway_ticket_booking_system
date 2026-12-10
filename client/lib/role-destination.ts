@@ -1,5 +1,13 @@
 import type { UserRole } from "@/api/auth"
 
+export function readSafeReturnTo(search: string): string | null {
+  const raw = new URLSearchParams(search).get("returnTo")
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return null
+  }
+  return raw
+}
+
 export function destinationForRole(
   role: UserRole | null,
   returnTo: string | null = null

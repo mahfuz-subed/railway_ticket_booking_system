@@ -110,6 +110,12 @@ export default async function Page() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center gap-2">
+                      <Link
+                        href={`/dashboard/trains/${train.number}/tickets`}
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                      >
+                        Tickets
+                      </Link>
                       <Button type="button" variant="outline" size="sm" disabled>
                         View
                       </Button>

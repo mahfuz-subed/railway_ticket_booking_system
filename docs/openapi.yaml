@@ -30,6 +30,8 @@ tags:
     description: Public derived seat availability
   - name: booking
     description: Passenger-only booking creation, listing, detail, cancellation
+  - name: payment
+    description: SSLCommerz payment callbacks and notification
 security:
   - cookieAuth: []
 paths:
@@ -213,12 +215,14 @@ paths:
     post:
       operationId: createBooking
       tags: [booking]
-      summary: Reserve 1-6 seats atomically and create a booking
+      summary: Save a booking with status unpaid (current slice of API-B01)
       description: |
-        The server derives the fare, generates the human-readable reference and
-        inserts the booking plus one reservation per seat in a single MongoDB
-        transaction. A duplicate reservation key aborts everything and returns
-        409 SEAT_CONFLICT. No seat hold is created.
+        Current implementation (2026-12-06): validates the journey details,
+        forces status to unpaid, generates the human-readable reference and
+        takes the owner id from the server session, then inserts one booking
+        document. Seat reservations, fare derivation, transactions and
+        409 SEAT_CONFLICT are planned but not implemented yet
+        (see booking-unpaid-api.md).
       responses:
         '201':
           description: Booking created
@@ -232,8 +236,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/CsrfRejected'
-        '409':
-          $ref: '#/components/responses/SeatConflict'
         '422':
           $ref: '#/components/responses/ValidationFailed'
         '429':
@@ -250,6 +252,11 @@ paths:
       operationId: listMyBookings
       tags: [booking]
       summary: List the authenticated passenger's bookings
+      description: |
+        Current implementation (2026-12-08): only bookings owned by the
+        session user are returned, sorted by createdAt descending. meta.count
+        is the number of returned bookings; an empty result is 200 with
+        data: [], not 404.
       responses:
         '200':
           description: Own bookings sorted by createdAt descending
@@ -259,6 +266,43 @@ paths:
                 $ref: '#/components/schemas/BookingsListResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Only a passenger may list bookings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /bookings/train/{trainNumber}:
+    parameters:
+      - $ref: '#/components/parameters/TrainNumber'
+    get:
+      operationId: listBookingsForTrain
+      tags: [booking]
+      summary: List a train's bookings (staff only)
+      description: |
+        Owner-requested staff view (2026-12-09). Operator or admin session
+        required. Reads only the bookings collection, filtered by trainNumber
+        and sorted by createdAt descending. No aggregation, train lookup or
+        passenger data. See train-bookings-api.md.
+      responses:
+        '200':
+          description: Bookings for the train, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingsListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Only an operator or admin may look up a train's bookings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
         '500':
           $ref: '#/components/responses/InternalError'
   /bookings/{reference}:
@@ -268,7 +312,10 @@ paths:
       operationId: getBooking
       tags: [booking]
       summary: Get one of the authenticated passenger's bookings
-      description: A foreign or unknown reference returns 404 so existence is not revealed.
+      description: |
+        A foreign or unknown reference returns 404 so existence is not revealed.
+        Current implementation (2026-12-06): GET /api/v1/bookings/{reference}
+        returns the save endpoint's shape with status unpaid (booking-detail-api.md).
       responses:
         '200':
           description: Booking detail
@@ -314,6 +361,75 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '500':
           $ref: '#/components/responses/InternalError'
+  /payments/agg:
+    get:
+      operationId: aggregatePayments
+      tags: [payment]
+      summary: Aggregate paid bookings for staff
+      description: |
+        Staff-only (operator or admin). Reads bookings with status "paid",
+        projecting status and seatCount (size of seatNumbers). No payments
+        collection, no amounts, no other collections. Corrected 2026-12-09
+        from the unused "succeeded" status.
+      responses:
+        '200':
+          description: Paid booking summaries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [status, seatCount]
+                      properties:
+                        status:
+                          type: string
+                          enum: [paid]
+                        seatCount:
+                          type: integer
+                          minimum: 0
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Only an operator or admin may aggregate payments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /payments/ipn:
+    post:
+      operationId: paymentIpn
+      tags: [payment]
+      summary: SSLCommerz server-to-server payment notification
+      description: |
+        Validates val_id with the provider and, on VALID/VALIDATED, sets the
+        booking's single status to paid. No Origin header or session is needed;
+        always answers 200 so the provider stops retrying.
+      responses:
+        '200':
+          description: Notification received
+        '500':
+          $ref: '#/components/responses/InternalError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tran_id, val_id]
+              properties:
+                tran_id:
+                  type: string
+                val_id:
+                  type: string
   /v1/admin/users/role:
     patch:
       operationId: changeUserRole
@@ -382,6 +498,53 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /v1/admin/users/summary:
+    get:
+      operationId: getAdminSummary
+      tags: [admin]
+      summary: Booking counts by status for the admin overview
+      description: |
+        Admin-only. Session-derived role must be admin. Two-stage aggregation
+        over the bookings collection only: group by status, then combine into
+        one document. No amounts, users, trains or other collections.
+        Server-only in this change; the client is not wired yet.
+      responses:
+        '200':
+          description: Booking status counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: object
+                    required: [totalBookings, unpaid, paid, cancelled]
+                    properties:
+                      totalBookings:
+                        type: integer
+                        minimum: 0
+                      unpaid:
+                        type: integer
+                        minimum: 0
+                      paid:
+                        type: integer
+                        minimum: 0
+                      cancelled:
+                        type: integer
+                        minimum: 0
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Actor is not an admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '500':
           $ref: '#/components/responses/InternalError'
   /v1/trains:
@@ -779,7 +942,7 @@ components:
           $ref: '#/components/schemas/BookingReference'
         status:
           type: string
-          enum: [confirmed, cancelled]
+          enum: [unpaid, paid, cancelled]
         trainNumber:
           $ref: '#/components/schemas/TrainNumber'
         journeyDate:
