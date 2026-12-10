@@ -164,3 +164,21 @@ itself stays operator-only.
 - Verification (2026-12-09): RTL tests cover the staff guard, the table, the
   empty state and the error state; 94 client and 67 server tests pass, with
   `typecheck` and `build` clean in both packages.
+
+## 12. Passenger chat page (implemented 2026-12-10)
+
+Owner request 2026-12-10: `/dashboard/chat` is a **passenger-only UI shell** for
+a future chatbot. It is client-only; no backend endpoint is called.
+
+- The page is a Server Component with `requireRole(["passenger"])` (unauthenticated
+  → `/login`, other roles → `/unauthorized`) and renders a small Client Component
+  with the message list, text input and Send button.
+- The Send handler appends the typed text to a local `useState` list and clears
+  the input. There is no fetch, no API helper, no streaming and no simulated
+  assistant answer — the page must not pretend a reply came from a model.
+- No sidebar link is added; the route is reached directly. No new dependency,
+  no schema change, and no change to the existing dashboard pages.
+- Verification (2026-12-10): the RTL test covers the passenger guard and the
+  append/clear behaviour; in `client/`, `typecheck` is clean, the full `test`
+  run passes (25 files, 99 tests) and `build` succeeds with `/dashboard/chat`
+  as a dynamic route.
