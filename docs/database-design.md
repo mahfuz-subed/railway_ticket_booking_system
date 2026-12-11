@@ -315,6 +315,28 @@ holds — ADR-004); reservations are created and deleted only inside transaction
 
 ---
 
+### 4.7 `chats` (owner-added 2026-12-10)
+
+This collection is outside the original v1 scope; it was added by owner request
+to support the passenger chat page (`chat-api.md`). It stores completed
+exchanges only — no streaming state and no conversation threads yet.
+
+| Field | Type | Required | Validation / notes |
+| --- | --- | --- | --- |
+| `_id` | ObjectId | Yes | Internal; never serialized. |
+| `ownerId` | string | Yes | Better Auth user id from the session, never from the request body. |
+| `text` | string | Yes | Trimmed user message, 1–2000 characters. |
+| `reply` | string | Yes | `output_text` returned by Gemini. |
+| `model` | string | Yes | Model name used for this exchange, from env config. |
+| `createdAt` | Date (UTC) | Yes | Audit timestamp. |
+
+**Indexes:** none yet. No history endpoint exists, so there is no query pattern
+to optimise; add `{ ownerId: 1, createdAt: -1 }` when history is implemented.
+**Validation:** the service validates text and config before calling Gemini;
+a failed AI call writes no document. Only the reply is returned to the client.
+
+---
+
 ## 5. FUTURE — NOT IN v1 (design placeholders only)
 
 ### 5.1 `payments` — Phase 3, unapproved

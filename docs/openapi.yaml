@@ -547,6 +547,59 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '500':
           $ref: '#/components/responses/InternalError'
+  /v1/chats:
+    post:
+      operationId: createChat
+      tags: [chat]
+      summary: Send chat text and receive a generated reply
+      description: |
+        Passenger-only. Owner id comes from the Better Auth session. The text
+        is validated (1-2000 characters), sent to Gemini, and saved with the
+        reply in the chats collection. No streaming, no history endpoint.
+        See chat-api.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+      responses:
+        '201':
+          description: Chat created with the assistant reply
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: object
+                    required: [message]
+                    properties:
+                      message:
+                        type: string
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Actor is not a passenger, or the Origin header was rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '502':
+          description: The AI provider did not return usable output
   /v1/trains:
     post:
       operationId: createTrain

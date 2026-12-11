@@ -2,28 +2,50 @@
 
 import { useState, type FormEvent } from "react"
 
+import { sendChatMessage } from "@/api/chat"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-export function ChatPanel() {
-  const [messages, setMessages] = useState<string[]>([])
-  const [draft, setDraft] = useState("")
+type ChatMessage = {
+  role: "user" | "assistant"
+  text: string
+}
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+export function ChatPanel() {
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [draft, setDraft] = useState("")
+  const [isSending, setIsSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const text = draft.trim()
 
-    if (!text) {
+    if (!text || isSending) {
       return
     }
 
-    setMessages((current) => [...current, text])
+    setMessages((current) => [...current, { role: "user", text }])
     setDraft("")
+    setError(null)
+    setIsSending(true)
+
+    const result = await sendChatMessage(text)
+
+    setIsSending(false)
+    if (result.ok) {
+      setMessages((current) => [
+        ...current,
+        { role: "assistant", text: result.message },
+      ])
+    } else {
+      setError(result.message)
+    }
   }
 
   return (
     <div className="space-y-4">
-      <div className="min-h-64 rounded-lg border border-rail-border bg-rail-surface p-4">
+      <div className="min-h-64 space-y-2 rounded-lg border border-rail-border bg-rail-surface p-4">
         {messages.length === 0 ? (
           <p className="text-sm text-rail-muted">
             Ask a question to start the conversation.
@@ -33,14 +55,29 @@ export function ChatPanel() {
             {messages.map((message, index) => (
               <li
                 key={index}
-                className="ml-auto max-w-[80%] rounded-lg bg-rail-green px-3 py-2 text-sm text-white"
+                className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
+                  message.role === "user"
+                    ? "ml-auto bg-rail-green text-white"
+                    : "mr-auto bg-rail-cream text-rail-ink"
+                }`}
               >
-                {message}
+                {message.text}
               </li>
             ))}
+            {isSending ? (
+              <li className="mr-auto max-w-[80%] rounded-lg bg-rail-cream px-3 py-2 text-sm text-rail-muted">
+                <span role="status">Thinking…</span>
+              </li>
+            ) : null}
           </ul>
         )}
       </div>
+
+      {error ? (
+        <p role="alert" className="text-sm text-rail-danger">
+          {error}
+        </p>
+      ) : null}
 
       <form onSubmit={onSubmit} className="flex gap-2">
         <Input
@@ -48,8 +85,11 @@ export function ChatPanel() {
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Type your message"
           aria-label="Message"
+          disabled={isSending}
         />
-        <Button type="submit">Send</Button>
+        <Button type="submit" disabled={isSending}>
+          {isSending ? "Sending…" : "Send"}
+        </Button>
       </form>
     </div>
   )

@@ -27,6 +27,7 @@ replaces Zod)
 | Admin | API-ADM01 | `PATCH /api/v1/admin/users/role` | Admin (session) | ADR-009, ADR-010 |
 | Admin | API-ADM02 | `GET /api/v1/admin/users` | Admin (session) | ADR-011 |
 | Admin | API-ADM03 | `GET /api/v1/admin/users/summary` | Admin (session) | Owner request 2026-12-10 |
+| Chat | API-C01 | `POST /api/v1/chats` | Passenger (session) | Owner request 2026-12-10 |
 | Train | API-T01 | `GET /api/trains?origin=&destination=&date=` | Public (Guest) | FR-04, FR-05, FR-17 |
 | Train | API-T02 | `GET /api/trains/{trainNumber}` | Public (Guest) | FR-06 |
 | Train | API-T03 | `POST /api/v1/trains` | Operator / Admin (session) | ADR-013 |
@@ -597,6 +598,23 @@ Contract rules:
 - **Trace:** owner request; no original FR/AC id.
 
 ---
+
+## 6A. Chat module (owner-added 2026-12-10)
+
+### API-C01 — Create chat
+
+> **Implemented 2026-12-11:** `POST /api/v1/chats` sends the user's text to
+> Gemini, saves one `chats` document and returns the reply. Passenger-only;
+> no streaming yet. See `chat-api.md`.
+
+- **Method / URL:** `POST /api/v1/chats` (`openapi.yaml` uses `/v1/chats`).
+- **Auth:** session required; role must be `passenger`. Owner id is
+  session-derived. Guest → `401`, other roles → `403`.
+- **Body:** `{ "text": "..." }`, trimmed 1–2000 characters; else `422`.
+- **Response `201`:** `{ "data": { "message": "..." }, "meta": { "requestId": "01J..." } }`.
+- **Errors:** `401`, `403 ROLE_FORBIDDEN` / `403 CSRF_REJECTED`, `422`,
+  `500 CHAT_NOT_CONFIGURED`, `502 AI_ERROR`.
+- **Trace:** owner request 2026-12-10, `chat-api.md`, `database-design.md` §4.7.
 
 ## 7. Worked concurrency and failure examples
 

@@ -167,18 +167,22 @@ itself stays operator-only.
 
 ## 12. Passenger chat page (implemented 2026-12-10)
 
-Owner request 2026-12-10: `/dashboard/chat` is a **passenger-only UI shell** for
-a future chatbot. It is client-only; no backend endpoint is called.
+Owner request 2026-12-10, client wiring 2026-12-11: `/dashboard/chat` is a
+**passenger-only chat page** that sends text to the POST endpoint in
+`chat-api.md` and displays the generated reply. Streaming stays deferred.
 
 - The page is a Server Component with `requireRole(["passenger"])` (unauthenticated
   → `/login`, other roles → `/unauthorized`) and renders a small Client Component
   with the message list, text input and Send button.
-- The Send handler appends the typed text to a local `useState` list and clears
-  the input. There is no fetch, no API helper, no streaming and no simulated
-  assistant answer — the page must not pretend a reply came from a model.
-- No sidebar link is added; the route is reached directly. No new dependency,
-  no schema change, and no change to the existing dashboard pages.
-- Verification (2026-12-10): the RTL test covers the passenger guard and the
-  append/clear behaviour; in `client/`, `typecheck` is clean, the full `test`
-  run passes (25 files, 99 tests) and `build` succeeds with `/dashboard/chat`
-  as a dynamic route.
+- The Send handler appends the typed text, clears the input, shows a
+  "Thinking…" loading bubble while `POST /api/v1/chats` is pending, then
+  replaces it with the real reply; a failed request shows an error instead of
+  a fake answer.
+- The sidebar has a passenger-only Chat link (owner decision 2026-12-10);
+  staff and guests do not see it. No new dependency, no schema change, and no
+  change to the existing dashboard pages.
+- Verification (2026-12-11): the RTL test covers the passenger guard, sending
+  text, the loading indicator, the returned reply and the error state; the
+  sidebar test covers the passenger-only Chat link; in `client/`, `typecheck`
+  is clean, the full `test` run passes (26 files, 105 tests) and `build`
+  succeeds, with `/dashboard/chat` as a dynamic route.

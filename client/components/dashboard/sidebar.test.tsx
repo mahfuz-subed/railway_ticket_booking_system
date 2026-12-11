@@ -29,6 +29,7 @@ describe("dashboard sidebar", () => {
     expect(
       screen.queryByRole("link", { name: "Operator console" })
     ).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Chat" })).not.toBeInTheDocument()
   })
 
   it("links an operator to the operator console and train form", () => {
@@ -45,6 +46,7 @@ describe("dashboard sidebar", () => {
     expect(
       screen.queryByRole("link", { name: "User management" })
     ).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Chat" })).not.toBeInTheDocument()
   })
 
   it("does not list Trains as planned for an operator", () => {
@@ -55,10 +57,14 @@ describe("dashboard sidebar", () => {
     )
   })
 
-  it("gives a passenger only the overview link", () => {
+  it("gives a passenger the overview and chat links", () => {
     render(<DashboardSidebar role="passenger" />)
 
     expect(screen.getByRole("link", { name: "Overview" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Chat" })).toHaveAttribute(
+      "href",
+      "/dashboard/chat"
+    )
     expect(
       screen.queryByRole("link", { name: "User management" })
     ).not.toBeInTheDocument()

@@ -15,6 +15,9 @@ function dashboardLinksFor(role: UserRole) {
     links.push({ href: "/dashboard/operator", label: "Operator console" })
     links.push({ href: "/dashboard/trains", label: "Trains" })
   }
+  if (role === "passenger") {
+    links.push({ href: "/dashboard/chat", label: "Chat" })
+  }
 
   return links
 }
