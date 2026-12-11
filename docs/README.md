@@ -30,7 +30,7 @@ generate them all at once or fill them with placeholders.
 | `admin-dashboard.md` | Accepted scope amendment (2026-12-04) | Written spec for the UI-only `/dashboard` layout and `/dashboard/roles` page; the two-page exception to the plan's future-only admin screens. |
 | `admin-users-table.md` | Accepted plan (2026-12-05) | Owner-requested replacement of the role form with user counts and a per-row role table; implementation follows one operation at a time. |
 | `admin-dashboard-summary.md` | Implemented (2026-12-10) | Admin-only booking status counts; `/dashboard` fetches and displays them for admins. |
-| `chat-api.md` | Implemented (2026-12-11) | Passenger-only POST `/api/v1/chats` that calls Gemini, saves one chat, and displays the reply. |
+| `chat-api.md` | Implemented (2026-12-11) | Passenger-only POST `/api/v1/chats`; Gemini answers policy questions from a sample internal FAQ, replies saved and rendered as markdown. |
 | `role-based-dashboard.md` | Implemented (2026-12-05; chat page 2026-12-10) | Role-filtered sidebar with passenger Chat link, guards, header Dashboard link, Tickets action, and chat UI shell. |
 | `operator-train-form.md` | Implemented (2026-12-05) | Operator-only, UI-only train creation form with a timetable-style stops editor; no database call yet. |
 | `train-creation-api.md` | Proposed (2026-12-05) | Save-a-train endpoint with server-derived creator id and taka→paisa conversion; ADR-013. |

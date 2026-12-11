@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 
 import { getGeminiKey } from "../../config/env.ts";
+import { findMatchingFaq } from "./chat.faq.ts";
 import { ChatError, chatsCollection, type CreatedChat } from "./chat.model.ts";
 
 const MAX_TEXT_LENGTH = 2000;
@@ -17,11 +18,15 @@ const createChat = async (text: string, ownerId: string): Promise<CreatedChat> =
   }
 
   const ai = new GoogleGenAI({ apiKey: config.gemini_api_key });
+  const faq = findMatchingFaq(trimmed);
+  const input = faq
+    ? `You are the railway ticketing assistant. Answer the passenger's question using only the official FAQ entry below. Do not invent policies or details that are not in the FAQ.\n\nOfficial FAQ question: ${faq.question}\nOfficial FAQ answer: ${faq.answer}\n\nPassenger question: ${trimmed}`
+    : trimmed;
 
   try {
     const result = await ai.interactions.create({
       model: config.gemini_model,
-      input: trimmed,
+      input,
     });
     const reply = result.output_text?.trim();
     if (!reply) {

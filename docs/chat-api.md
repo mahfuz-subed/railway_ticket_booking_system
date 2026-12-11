@@ -58,14 +58,43 @@ prompt or owner id is returned to the client.
 - No new ADR: this is an endpoint and collection addition, not a change to the
   agreed architecture.
 
-## 5. Verification (2026-12-11)
+## 5. Internal FAQ (2026-12-11)
 
-- Supertest (7 chat tests): passenger saves a chat and gets the reply; guest →
+The chat service has a small, hardcoded sample FAQ list in
+`server/src/modules/chat/chat.faq.ts`. It covers general policies: no refund
+policy, no trains between midnight and 6:00 AM, the 1–6 seat limit, schedules
+in Asia/Dhaka (UTC+06:00), the `RTB-YYYYMMDD-XXXXXX` reference format, the
+SSLCommerz demo payment flow, and that cancellation is not available yet.
+
+`findMatchingFaq(text)` lowercases the question and counts keyword overlaps;
+the highest-scoring FAQ wins. On a match, Gemini receives the official FAQ
+question and answer plus the passenger's question, with an instruction to
+answer from that entry and not invent policy. With no match, the original text
+is sent unchanged. No database collection, embedding search or new dependency
+is added for this sample.
+
+## 6. Client rendering (2026-12-11)
+
+Assistant replies are rendered with `react-markdown`, pinned to **10.1.0** in
+`client/package.json`. The user's own messages stay plain text.
+
+Dependency justification (`AGENTS.md` §7): Gemini returns `**bold**`, `*` bullet
+lines and paragraphs; hand-rolling a parser would be a fragile second
+formatter. `react-markdown` is a small, widely used, maintained renderer with
+TypeScript types, was not already used, and does not parse raw HTML by default
+(no `rehype-raw`), so model output cannot inject markup. Installation reported
+0 vulnerabilities. No server change.
+
+## 7. Verification (2026-12-11)
+
+- Supertest (9 chat tests): passenger saves a chat and gets the reply; guest →
   `401`; non-passenger → `403`; bad text → `422`; bad Origin → `403`;
-  missing config → `500`; empty AI output → `502` with no save.
-- Client (4 API-helper tests + 2 page tests): sending text appends the user
-  message and the returned reply; errors are shown in an alert. Full client
-  suite: 26 files, 104 tests pass.
-- Server: full suite 81/82 pass — the one failure is the unrelated payments
+  missing config → `500`; empty AI output → `502` with no save; a refund
+  question sends the FAQ answer to Gemini; an unrelated question is sent as-is.
+- Client (4 API-helper tests + 3 page tests): sending text appends the user
+  message and the returned reply; markdown bold and bullet lists render in the
+  assistant bubble; loading state and errors are covered. Full client suite:
+  26 files, 105 tests pass.
+- Server: full suite 83/84 pass — the one failure is the unrelated payments
   agg test from the earlier concurrent edit. Both packages pass `typecheck`
   and `build`.

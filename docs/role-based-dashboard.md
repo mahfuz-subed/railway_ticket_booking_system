@@ -177,7 +177,8 @@ Owner request 2026-12-10, client wiring 2026-12-11: `/dashboard/chat` is a
 - The Send handler appends the typed text, clears the input, shows a
   "Thinking…" loading bubble while `POST /api/v1/chats` is pending, then
   replaces it with the real reply; a failed request shows an error instead of
-  a fake answer.
+  a fake answer. Assistant replies are rendered as markdown (bold, bullets,
+  paragraphs) with pinned `react-markdown` 10.1.0; user messages stay plain.
 - The sidebar has a passenger-only Chat link (owner decision 2026-12-10);
   staff and guests do not see it. No new dependency, no schema change, and no
   change to the existing dashboard pages.

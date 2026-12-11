@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
+import ReactMarkdown from "react-markdown"
 
 import { sendChatMessage } from "@/api/chat"
 import { Button } from "@/components/ui/button"
@@ -61,7 +62,13 @@ export function ChatPanel() {
                     : "mr-auto bg-rail-cream text-rail-ink"
                 }`}
               >
-                {message.text}
+                {message.role === "user" ? (
+                  message.text
+                ) : (
+                  <div className="space-y-1 [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:my-1 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-4">
+                    <ReactMarkdown>{message.text}</ReactMarkdown>
+                  </div>
+                )}
               </li>
             ))}
             {isSending ? (

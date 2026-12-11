@@ -152,4 +152,26 @@ describe("POST /api/v1/chats", () => {
     expect(response.body.error.code).toBe("AI_ERROR");
     expect(mocks.insertOne).not.toHaveBeenCalled();
   });
+
+  it("sends matching FAQ policy text to Gemini", async () => {
+    const response = await chatRequest({ text: "Do you have a refund policy?" });
+
+    expect(response.status).toBe(201);
+    expect(mocks.interactionsCreate).toHaveBeenCalledWith({
+      model: "test-model",
+      input: expect.stringContaining(
+        "We do not have a refund policy. Refunds are not supported in this system.",
+      ),
+    });
+  });
+
+  it("sends the raw question when no FAQ matches", async () => {
+    const response = await chatRequest({ text: "What is the capital of France?" });
+
+    expect(response.status).toBe(201);
+    expect(mocks.interactionsCreate).toHaveBeenCalledWith({
+      model: "test-model",
+      input: "What is the capital of France?",
+    });
+  });
 });
