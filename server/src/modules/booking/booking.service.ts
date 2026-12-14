@@ -127,6 +127,15 @@ const listBookingsForTrain = async (trainNumber: string): Promise<CreatedBooking
   return documents.map(toCreatedBooking);
 };
 
+const listAllBookings = async (): Promise<CreatedBooking[]> => {
+  const documents = await bookingsCollection
+    .find({}, { projection: { _id: 0 } })
+    .sort({ createdAt: -1 })
+    .toArray();
+
+  return documents.map(toCreatedBooking);
+};
+
 const markBookingPaid = async (reference: string): Promise<void> => {
   await bookingsCollection.updateOne(
     { reference },
@@ -139,5 +148,6 @@ export default {
   getBookingForOwner,
   listBookingsForOwner,
   listBookingsForTrain,
+  listAllBookings,
   markBookingPaid,
 };

@@ -108,6 +108,11 @@ bookingRouter.get(
 );
 
 bookingRouter.get(
+  "/all",
+  bookingController.listAllBookings,
+);
+
+bookingRouter.get(
   "/:reference",
   param("reference")
     .matches(REFERENCE_PATTERN)

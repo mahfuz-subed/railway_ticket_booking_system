@@ -272,6 +272,46 @@ export async function loadBookings(
   return { ok: true, data, count: data.length }
 }
 
+export async function loadAllBookings(
+  cookieHeader: string
+): Promise<BookingsListResult> {
+  let response: Response
+
+  try {
+    response = await fetch(`${apiUrl}/bookings/all`, {
+      headers: { cookie: cookieHeader },
+      cache: "no-store",
+    })
+  } catch {
+    return {
+      ok: false,
+      code: "NETWORK_ERROR",
+      message: "Could not reach the server. Try again.",
+    }
+  }
+
+  const body: unknown = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const { code, message } = parseError(
+      body,
+      "Could not load bookings. Try again."
+    )
+    return { ok: false, code, message }
+  }
+
+  const data = parseBookingsList(body)
+  if (!data) {
+    return {
+      ok: false,
+      code: "BAD_RESPONSE",
+      message: "The server sent an unexpected response.",
+    }
+  }
+
+  return { ok: true, data, count: data.length }
+}
+
 export async function loadTrainBookings(
   trainNumber: string,
   cookieHeader: string

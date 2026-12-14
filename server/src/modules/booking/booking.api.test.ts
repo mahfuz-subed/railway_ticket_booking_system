@@ -338,3 +338,72 @@ describe("GET /api/v1/bookings/train/:trainNumber", () => {
     expect(mocks.find).not.toHaveBeenCalled();
   });
 });
+
+describe("GET /api/v1/bookings/all", () => {
+  it("returns every booking to an operator, newest first", async () => {
+    mocks.getSessionActor.mockResolvedValue({
+      id: "user_operator_1",
+      email: "op@example.com",
+      role: "operator",
+    });
+
+    const response = await request(app).get("/api/v1/bookings/all");
+
+    expect(response.status).toBe(200);
+    expect(
+      response.body.data.map((booking: { reference: string }) => booking.reference),
+    ).toEqual(["RTB-20261210-ABC234", "RTB-20261205-ABC235"]);
+    expect(response.body.meta.count).toBe(2);
+    expect(typeof response.body.meta.requestId).toBe("string");
+    expect(response.body.data[0].ownerId).toBeUndefined();
+    expect("_id" in response.body.data[0]).toBe(false);
+    expect(mocks.find).toHaveBeenCalledWith({}, { projection: { _id: 0 } });
+    expect(mocks.sort).toHaveBeenCalledWith({ createdAt: -1 });
+  });
+
+  it("allows an admin", async () => {
+    mocks.getSessionActor.mockResolvedValue({
+      id: "user_admin_1",
+      email: "admin@example.com",
+      role: "admin",
+    });
+
+    const response = await request(app).get("/api/v1/bookings/all");
+
+    expect(response.status).toBe(200);
+    expect(response.body.meta.count).toBe(2);
+  });
+
+  it("returns an empty list with count zero when there are no bookings", async () => {
+    mocks.getSessionActor.mockResolvedValue({
+      id: "user_operator_1",
+      email: "op@example.com",
+      role: "operator",
+    });
+    mocks.toArray.mockResolvedValue([]);
+
+    const response = await request(app).get("/api/v1/bookings/all");
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual([]);
+    expect(response.body.meta.count).toBe(0);
+  });
+
+  it("returns 403 for a passenger", async () => {
+    const response = await request(app).get("/api/v1/bookings/all");
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("ROLE_FORBIDDEN");
+    expect(mocks.find).not.toHaveBeenCalled();
+  });
+
+  it("returns 401 without a session", async () => {
+    mocks.getSessionActor.mockResolvedValue(null);
+
+    const response = await request(app).get("/api/v1/bookings/all");
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("AUTH_REQUIRED");
+    expect(mocks.find).not.toHaveBeenCalled();
+  });
+});

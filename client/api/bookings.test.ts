@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { loadBookings, loadTrainBookings } from "./bookings"
+import { loadAllBookings, loadBookings, loadTrainBookings } from "./bookings"
 
 const sampleBooking = {
   reference: "RTB-20261210-ABC234",
@@ -134,5 +134,60 @@ describe("train bookings API client", () => {
       code: "ROLE_FORBIDDEN",
       message: "Only staff can view a train's bookings.",
     })
+  })
+})
+
+describe("all bookings API client", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("forwards the session cookie and returns every booking", async () => {
+    const fetchMock = stubFetch({
+      ok: true,
+      payload: { data: [sampleBooking], meta: { count: 1 } },
+    })
+
+    const result = await loadAllBookings("cookie=abc")
+
+    expect(result).toEqual({ ok: true, data: [sampleBooking], count: 1 })
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/v1/bookings/all"),
+      expect.objectContaining({
+        headers: { cookie: "cookie=abc" },
+        cache: "no-store",
+      })
+    )
+  })
+
+  it("returns the server error code and message", async () => {
+    stubFetch({
+      ok: false,
+      payload: {
+        error: {
+          code: "ROLE_FORBIDDEN",
+          message: "Only staff can view all bookings.",
+        },
+      },
+    })
+
+    const result = await loadAllBookings("cookie=abc")
+
+    expect(result).toEqual({
+      ok: false,
+      code: "ROLE_FORBIDDEN",
+      message: "Only staff can view all bookings.",
+    })
+  })
+
+  it("rejects a malformed booking in the response", async () => {
+    stubFetch({
+      ok: true,
+      payload: { data: [{ ...sampleBooking, status: "refunded" }] },
+    })
+
+    const result = await loadAllBookings("cookie=abc")
+
+    expect(result).toMatchObject({ ok: false, code: "BAD_RESPONSE" })
   })
 })

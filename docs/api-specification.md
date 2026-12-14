@@ -36,6 +36,8 @@ replaces Zod)
 | Booking | API-B02 | `GET /api/bookings` | Passenger | FR-10 |
 | Booking | API-B03 | `GET /api/bookings/{reference}` | Passenger (owner) | FR-11 |
 | Booking | API-B04 | `PATCH /api/bookings/{reference}/cancel` | Passenger (owner) | FR-12, FR-18 |
+| Booking | API-B05 | `GET /api/bookings/train/{trainNumber}` | Operator / Admin | Owner request 2026-12-09 |
+| Booking | API-B06 | `GET /api/bookings/all` | Operator / Admin | Owner request 2026-12-12 |
 
 **Explicitly absent in v1:** payment endpoints, train edit/delete/private-list
 endpoints, station/seat inventory-mutation endpoints,
@@ -595,6 +597,22 @@ Contract rules:
   same public booking shape as API-B01, sorted by `createdAt` descending.
   No bookings → `200` with `data: []` and `count: 0`.
 - **Errors:** `401 …`, `403 ROLE_FORBIDDEN`, `422 VALIDATION_FAILED`, `500`.
+- **Trace:** owner request; no original FR/AC id.
+
+### API-B06 — List all bookings (staff)
+
+> **Implemented 2026-12-12:** `GET /api/v1/bookings/all` returns every booking,
+> newest first, for the `/dashboard/bookings` page. No pagination. See
+> `staff-bookings-page.md`.
+
+- **Method / URL:** `GET /api/v1/bookings/all`
+- **Purpose:** simple staff overview of all bookings (owner request 2026-12-12).
+- **Auth:** operator or admin; passenger → `403`, guest → `401`.
+- **Query / body:** none; unknown fields are ignored.
+- **Response `200`:** `{ data: [booking...], meta: { count, requestId } }`,
+  same public booking shape as API-B01, sorted by `createdAt` descending.
+  No bookings → `200` with `data: []` and `count: 0`.
+- **Errors:** `401 …`, `403 ROLE_FORBIDDEN`, `500`.
 - **Trace:** owner request; no original FR/AC id.
 
 ---

@@ -305,6 +305,33 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '500':
           $ref: '#/components/responses/InternalError'
+  /bookings/all:
+    get:
+      operationId: listAllBookings
+      tags: [booking]
+      summary: List all bookings (staff only)
+      description: |
+        Implemented 2026-12-12 for the /dashboard/bookings page. Operator or
+        admin session required. Reads every booking from the bookings
+        collection, sorted by createdAt descending. No pagination, filtering
+        or passenger data. See staff-bookings-page.md.
+      responses:
+        '200':
+          description: All bookings, newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingsListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Only an operator or admin may list all bookings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
   /bookings/{reference}:
     parameters:
       - $ref: '#/components/parameters/BookingReference'

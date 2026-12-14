@@ -18,18 +18,14 @@ function dashboardLinksFor(role: UserRole) {
   if (role === "passenger") {
     links.push({ href: "/dashboard/chat", label: "Chat" })
   }
+  if (role === "operator" || role === "admin") {
+    links.push({ href: "/dashboard/bookings", label: "Bookings" })
+  }
 
   return links
 }
 
-const plannedSections = [
-  "Trains",
-  "Routes",
-  "Schedules",
-  "Fares",
-  "Seats",
-  "Bookings",
-]
+const plannedSections = ["Trains", "Routes", "Schedules", "Fares", "Seats"]
 
 function plannedSectionsFor(role: UserRole) {
   return role === "operator"

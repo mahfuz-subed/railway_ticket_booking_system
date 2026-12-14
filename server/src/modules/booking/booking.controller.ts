@@ -114,9 +114,31 @@ const listBookingsForTrain = async (req: Request, res: Response, next: NextFunct
   }
 };
 
+const listAllBookings = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const actor = await authSession.getSessionActor(req);
+    if (!actor) {
+      throw new BookingError(401, "AUTH_REQUIRED", "Please log in to continue.");
+    }
+    if (actor.role !== "operator" && actor.role !== "admin") {
+      throw new BookingError(403, "ROLE_FORBIDDEN", "Only staff can view all bookings.");
+    }
+
+    const data = await bookingService.listAllBookings();
+
+    res.json({
+      data,
+      meta: { count: data.length, requestId: randomUUID() },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export default {
   createBooking,
   getBooking,
   listBookings,
   listBookingsForTrain,
+  listAllBookings,
 };

@@ -76,19 +76,38 @@ describe("dashboard sidebar", () => {
   it("shows planned sections without linking to pages that do not exist", () => {
     render(<DashboardSidebar role="admin" />)
 
-    for (const label of [
-      "Trains",
-      "Routes",
-      "Schedules",
-      "Fares",
-      "Seats",
-      "Bookings",
-    ]) {
+    for (const label of ["Trains", "Routes", "Schedules", "Fares", "Seats"]) {
       expect(screen.getByText(label)).toBeInTheDocument()
       expect(
         screen.queryByRole("link", { name: label })
       ).not.toBeInTheDocument()
     }
+  })
+
+  it("links operators and admins to the bookings page", () => {
+    const { unmount } = render(<DashboardSidebar role="operator" />)
+
+    expect(screen.getByRole("link", { name: "Bookings" })).toHaveAttribute(
+      "href",
+      "/dashboard/bookings"
+    )
+
+    unmount()
+    render(<DashboardSidebar role="admin" />)
+
+    expect(screen.getByRole("link", { name: "Bookings" })).toHaveAttribute(
+      "href",
+      "/dashboard/bookings"
+    )
+  })
+
+  it("does not show bookings to a passenger", () => {
+    render(<DashboardSidebar role="passenger" />)
+
+    expect(
+      screen.queryByRole("link", { name: "Bookings" })
+    ).not.toBeInTheDocument()
+    expect(screen.queryByText("Bookings")).not.toBeInTheDocument()
   })
 
   it("marks only the current page as active", () => {

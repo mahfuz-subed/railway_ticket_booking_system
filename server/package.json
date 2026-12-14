@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx src/db/seed.ts"
+    "seed": "tsx src/db/seed.ts",
+    "seed:bookings": "tsx src/db/seed-bookings.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",

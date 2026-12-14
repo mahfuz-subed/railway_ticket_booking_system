@@ -39,6 +39,7 @@ generate them all at once or fill them with placeholders.
 | `booking-detail-api.md` | Accepted (2026-12-06) | Owner-only GET booking detail by reference; 404 masking; prerequisite for the payment review page. |
 | `booking-list-api.md` | Accepted plan (2026-12-08) | Passenger-only GET `/api/v1/bookings` filtered by session ownerId, newest first; needed by the `/bookings` page. |
 | `train-bookings-api.md` | Implemented (2026-12-09) | Operator/admin GET `/api/v1/bookings/train/{trainNumber}` from the bookings collection only; no aggregation yet. |
+| `staff-bookings-page.md` | Implemented (2026-12-12) | Operator/admin `/dashboard/bookings` page and API-B06 `GET /api/v1/bookings/all`; all bookings, newest first, no pagination. |
 | `payment-page-plan.md` | Accepted scope amendment (2026-12-06); agg endpoint fixed 2026-12-09 | UI-only payment review page and Pay Now placeholder; staff-only `/payments/agg` now returns paid bookings with a seat count. |
 | `my-bookings-page.md` | Implemented (2026-12-08) | Passenger-only `/bookings` page; fetches and displays the user's bookings in a table; detail/cancel deferred. |
 | `security-and-risk-analysis.md` | Draft — all SEC decisions accepted, pending finalization | Threat model, permission matrix, risk register, mitigations, critical release controls and security test checklist. |
