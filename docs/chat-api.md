@@ -58,7 +58,27 @@ prompt or owner id is returned to the client.
 - No new ADR: this is an endpoint and collection addition, not a change to the
   agreed architecture.
 
-## 5. Internal FAQ (2026-12-11)
+## 5. Booking data access (2026-12-12)
+
+The chat can answer questions about the **signed-in passenger's own latest
+booking**. A small intent check recognises "latest/last booking", "booking
+reference", "confirmation", "receipt" and "transaction/tran id". On a match the
+service reads one document with `findOne({ ownerId }, { sort: { createdAt: -1 } })`
+using the session-derived `ownerId`; nothing is taken from the browser and
+another passenger's booking is never read. The facts are passed to Gemini with
+an instruction to answer only from them.
+
+A gateway transaction id is **not stored** anywhere (payment init generates it
+and sends it to SSLCommerz, but no document keeps it). When asked for a
+transaction id, the prompt tells Gemini to say so and give the booking
+reference instead. With no booking, the prompt says the passenger has no
+bookings yet. FAQ matching and plain chat remain fallbacks; no raw document is
+returned to the client — only the phrased reply.
+
+The same auth/role check applies as before (passenger only), so this is not a
+new way to read bookings.
+
+## 6. Internal FAQ (2026-12-11)
 
 The chat service has a small, hardcoded sample FAQ list in
 `server/src/modules/chat/chat.faq.ts`. It covers general policies: no refund
@@ -73,7 +93,7 @@ answer from that entry and not invent policy. With no match, the original text
 is sent unchanged. No database collection, embedding search or new dependency
 is added for this sample.
 
-## 6. Client rendering (2026-12-11)
+## 7. Client rendering (2026-12-11)
 
 Assistant replies are rendered with `react-markdown`, pinned to **10.1.0** in
 `client/package.json`. The user's own messages stay plain text.
@@ -85,16 +105,18 @@ TypeScript types, was not already used, and does not parse raw HTML by default
 (no `rehype-raw`), so model output cannot inject markup. Installation reported
 0 vulnerabilities. No server change.
 
-## 7. Verification (2026-12-11)
+## 8. Verification (2026-12-11; booking access 2026-12-12)
 
-- Supertest (9 chat tests): passenger saves a chat and gets the reply; guest →
+- Supertest (12 chat tests): passenger saves a chat and gets the reply; guest →
   `401`; non-passenger → `403`; bad text → `422`; bad Origin → `403`;
   missing config → `500`; empty AI output → `502` with no save; a refund
-  question sends the FAQ answer to Gemini; an unrelated question is sent as-is.
+  question sends the FAQ answer to Gemini; an unrelated question is sent as-is;
+  a booking question queries only the session owner's latest booking; a
+  transaction-id question says the id is not stored; no bookings is handled.
 - Client (4 API-helper tests + 3 page tests): sending text appends the user
   message and the returned reply; markdown bold and bullet lists render in the
   assistant bubble; loading state and errors are covered. Full client suite:
   26 files, 105 tests pass.
-- Server: full suite 83/84 pass — the one failure is the unrelated payments
+- Server: full suite 86/87 pass — the one failure is the unrelated payments
   agg test from the earlier concurrent edit. Both packages pass `typecheck`
   and `build`.

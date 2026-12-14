@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   getGeminiKey: vi.fn(),
   interactionsCreate: vi.fn(),
   insertOne: vi.fn(),
+  findOne: vi.fn(),
 }));
 
 vi.mock("../auth/session.ts", () => ({
@@ -26,6 +27,11 @@ vi.mock("@google/genai", () => ({
 vi.mock("./chat.model.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./chat.model.ts")>();
   return { ...actual, chatsCollection: { insertOne: mocks.insertOne } };
+});
+
+vi.mock("../booking/booking.model.ts", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../booking/booking.model.ts")>();
+  return { ...actual, bookingsCollection: { findOne: mocks.findOne } };
 });
 
 let app: Express;
@@ -49,6 +55,8 @@ beforeEach(() => {
   mocks.getGeminiKey.mockReset();
   mocks.interactionsCreate.mockReset();
   mocks.insertOne.mockReset();
+  mocks.findOne.mockReset();
+  mocks.findOne.mockResolvedValue(null);
   mocks.getSessionActor.mockResolvedValue({
     id: "user_passenger_1",
     email: "rahim@example.com",
@@ -172,6 +180,60 @@ describe("POST /api/v1/chats", () => {
     expect(mocks.interactionsCreate).toHaveBeenCalledWith({
       model: "test-model",
       input: "What is the capital of France?",
+    });
+  });
+
+  it("answers from the passenger's own latest booking", async () => {
+    mocks.findOne.mockResolvedValue({
+      reference: "RTB-20261210-ABC234",
+      status: "paid",
+      trainNumber: "T101",
+      journeyDate: "2026-12-10",
+      class: "AC",
+      seatNumbers: ["11", "13"],
+      createdAt: new Date("2026-12-06T06:00:00.000Z"),
+    });
+
+    const response = await chatRequest({ text: "What is my latest booking?" });
+
+    expect(response.status).toBe(201);
+    expect(mocks.findOne).toHaveBeenCalledWith(
+      { ownerId: "user_passenger_1" },
+      { projection: { _id: 0 }, sort: { createdAt: -1 } },
+    );
+    expect(mocks.interactionsCreate).toHaveBeenCalledWith({
+      model: "test-model",
+      input: expect.stringContaining("RTB-20261210-ABC234"),
+    });
+  });
+
+  it("says the transaction id is not stored and gives the reference", async () => {
+    mocks.findOne.mockResolvedValue({
+      reference: "RTB-20261210-ABC234",
+      status: "paid",
+      trainNumber: "T101",
+      journeyDate: "2026-12-10",
+      class: "AC",
+      seatNumbers: ["11"],
+      createdAt: new Date("2026-12-06T06:00:00.000Z"),
+    });
+
+    const response = await chatRequest({ text: "Give me my transaction id" });
+
+    expect(response.status).toBe(201);
+    expect(mocks.interactionsCreate).toHaveBeenCalledWith({
+      model: "test-model",
+      input: expect.stringContaining("transaction id is not stored"),
+    });
+  });
+
+  it("answers that the passenger has no bookings", async () => {
+    const response = await chatRequest({ text: "Show my last booking receipt" });
+
+    expect(response.status).toBe(201);
+    expect(mocks.interactionsCreate).toHaveBeenCalledWith({
+      model: "test-model",
+      input: expect.stringContaining("no bookings yet"),
     });
   });
 });

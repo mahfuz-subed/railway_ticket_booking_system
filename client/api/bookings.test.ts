@@ -150,7 +150,12 @@ describe("all bookings API client", () => {
 
     const result = await loadAllBookings("cookie=abc")
 
-    expect(result).toEqual({ ok: true, data: [sampleBooking], count: 1 })
+    expect(result).toEqual({
+      ok: true,
+      data: [sampleBooking],
+      count: 1,
+      pagination: { page: 1, pageSize: 1, total: 1, totalPages: 1 },
+    })
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining("/api/v1/bookings/all"),
       expect.objectContaining({
@@ -158,6 +163,24 @@ describe("all bookings API client", () => {
         cache: "no-store",
       })
     )
+  })
+
+  it("sends page and page size while the server still returns one page", async () => {
+    const fetchMock = stubFetch({
+      ok: true,
+      payload: { data: [sampleBooking], meta: { count: 1 } },
+    })
+
+    const result = await loadAllBookings("cookie=abc", 3, 25)
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/v1/bookings/all?page=3&pageSize=25"),
+      expect.any(Object)
+    )
+    expect(result).toMatchObject({
+      ok: true,
+      pagination: { page: 1, pageSize: 1, total: 1, totalPages: 1 },
+    })
   })
 
   it("returns the server error code and message", async () => {

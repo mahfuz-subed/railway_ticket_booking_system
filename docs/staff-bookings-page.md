@@ -37,6 +37,12 @@ filtering, no sorting controls and no cancellation. The existing per-train
   plus error and empty states.
 - `components/dashboard/sidebar.tsx`: "Bookings" is now a real staff link and
   is removed from the *Planned* list.
+- `components/dashboard/booking-list.tsx`: presentational component that takes
+  `bookings` and `pagination` as props and renders the table plus a small page
+  summary. Pagination is **prepared only**: `loadAllBookings` accepts `page`
+  and `pageSize`, sends them as query parameters and returns one-page
+  `pagination` info (`page: 1`, `pageSize: number of rows`, `totalPages: 1`)
+  because the server still returns every booking. No page controls exist yet.
 
 ## 4. Verification
 

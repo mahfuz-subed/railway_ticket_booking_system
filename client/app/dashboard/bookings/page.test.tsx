@@ -68,12 +68,14 @@ describe("staff bookings page", () => {
       ok: true,
       data: [booking, otherBooking],
       count: 2,
+      pagination: { page: 1, pageSize: 2, total: 2, totalPages: 1 },
     })
 
     render(await renderPage())
 
     expect(mocks.requireRole).toHaveBeenCalledWith(["operator", "admin"])
-    expect(mocks.loadAllBookings).toHaveBeenCalledWith("cookie=abc")
+    expect(mocks.loadAllBookings).toHaveBeenCalledWith("cookie=abc", 1, 10)
+    expect(screen.getByText("Page 1 of 1 · 2 bookings")).toBeInTheDocument()
     expect(screen.getByRole("table")).toBeInTheDocument()
     expect(screen.getByText("RTB-20261210-ABC234")).toBeInTheDocument()
     expect(screen.getByText("RTB-20261209-ABC236")).toBeInTheDocument()

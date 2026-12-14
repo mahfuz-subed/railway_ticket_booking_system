@@ -1,7 +1,9 @@
 import { GoogleGenAI } from "@google/genai";
 
 import { getGeminiKey } from "../../config/env.ts";
+import { bookingsCollection } from "../booking/booking.model.ts";
 import { findMatchingFaq } from "./chat.faq.ts";
+import { detectBookingIntent } from "./chat.intent.ts";
 import { ChatError, chatsCollection, type CreatedChat } from "./chat.model.ts";
 
 const MAX_TEXT_LENGTH = 2000;
@@ -18,10 +20,22 @@ const createChat = async (text: string, ownerId: string): Promise<CreatedChat> =
   }
 
   const ai = new GoogleGenAI({ apiKey: config.gemini_api_key });
-  const faq = findMatchingFaq(trimmed);
-  const input = faq
-    ? `You are the railway ticketing assistant. Answer the passenger's question using only the official FAQ entry below. Do not invent policies or details that are not in the FAQ.\n\nOfficial FAQ question: ${faq.question}\nOfficial FAQ answer: ${faq.answer}\n\nPassenger question: ${trimmed}`
-    : trimmed;
+  let input: string;
+
+  if (detectBookingIntent(trimmed)) {
+    const booking = await bookingsCollection.findOne(
+      { ownerId },
+      { projection: { _id: 0 }, sort: { createdAt: -1 } },
+    );
+    input = booking
+      ? `You are the railway ticketing assistant. Answer using only this passenger's latest booking record. Do not invent facts about other bookings.\nLatest booking: ${JSON.stringify({ reference: booking.reference, status: booking.status, trainNumber: booking.trainNumber, journeyDate: booking.journeyDate, class: booking.class, seatNumbers: booking.seatNumbers, createdAt: booking.createdAt.toISOString() })}\nIf the passenger asks for a transaction id, say that the gateway transaction id is not stored by the system and give the booking reference instead.\nPassenger question: ${trimmed}`
+      : `You are the railway ticketing assistant. The passenger has no bookings yet. Answer briefly and do not invent a booking.\nPassenger question: ${trimmed}`;
+  } else {
+    const faq = findMatchingFaq(trimmed);
+    input = faq
+      ? `You are the railway ticketing assistant. Answer the passenger's question using only the official FAQ entry below. Do not invent policies or details that are not in the FAQ.\n\nOfficial FAQ question: ${faq.question}\nOfficial FAQ answer: ${faq.answer}\n\nPassenger question: ${trimmed}`
+      : trimmed;
+  }
 
   try {
     const result = await ai.interactions.create({

@@ -30,6 +30,22 @@ export type BookingsListResult =
   | { ok: true; data: CreatedBooking[]; count: number }
   | { ok: false; code: string; message: string }
 
+export type PaginationInfo = {
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
+}
+
+export type AllBookingsListResult =
+  | {
+      ok: true
+      data: CreatedBooking[]
+      count: number
+      pagination: PaginationInfo
+    }
+  | { ok: false; code: string; message: string }
+
 const configuredUrl = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api"
 )
@@ -273,12 +289,18 @@ export async function loadBookings(
 }
 
 export async function loadAllBookings(
-  cookieHeader: string
-): Promise<BookingsListResult> {
+  cookieHeader: string,
+  page = 1,
+  pageSize = 10
+): Promise<AllBookingsListResult> {
   let response: Response
 
   try {
-    response = await fetch(`${apiUrl}/bookings/all`, {
+    const params = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    })
+    response = await fetch(`${apiUrl}/bookings/all?${params.toString()}`, {
       headers: { cookie: cookieHeader },
       cache: "no-store",
     })
@@ -309,7 +331,18 @@ export async function loadAllBookings(
     }
   }
 
-  return { ok: true, data, count: data.length }
+  // The server does not paginate yet, so every returned row is one page.
+  return {
+    ok: true,
+    data,
+    count: data.length,
+    pagination: {
+      page: 1,
+      pageSize: data.length,
+      total: data.length,
+      totalPages: 1,
+    },
+  }
 }
 
 export async function loadTrainBookings(
